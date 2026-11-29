@@ -8,7 +8,7 @@
     <title>{% block title %}G.S HKD{% endblock %}</title>
 
     {# SEO : description par défaut, écrasable par les pages via le bloc meta_description #}
-    <meta name="description" content="{% block meta_description %}Académie Makkah — centre d'apprentissage des cours islamiques (Coran, Hadith, Sîra, Fiqh, langue arabe) pour enfants et femmes adultes.{% endblock %}">
+    <meta name="description" content="{% block meta_description %}Académie Makkah — centre d'apprentissage des cours islamiques (Coran, Hadith, Sîra, Fiqh, langue arabe) pour enfants et femmes.{% endblock %}">
     <meta name="robots" content="{% block meta_robots %}index,follow{% endblock %}">
     <meta name="theme-color" content="#0d6efd">
     <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
@@ -17,7 +17,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Académie Makkah">
     <meta property="og:title" content="{% block og_title %}{{ self.title|default:'Académie Makkah' }}{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes adultes, en ligne et en présentiel.{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes, en ligne et en présentiel.{% endblock %}">
     <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
     <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static_versioned 'images/optimized/ecole.webp' %}{% endblock %}">
     <meta property="og:locale" content="fr_FR">
@@ -25,7 +25,7 @@
     {# Twitter Card #}
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{% block twitter_title %}{{ self.title|default:'Académie Makkah' }}{% endblock %}">
-    <meta name="twitter:description" content="{% block twitter_description %}Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes adultes, en ligne et en présentiel.{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes, en ligne et en présentiel.{% endblock %}">
     <meta name="twitter:image" content="{% block twitter_image %}{{ request.scheme }}://{{ request.get_host }}{% static_versioned 'images/optimized/ecole.webp' %}{% endblock %}">
 
     {% block structured_data %}
@@ -34,7 +34,7 @@
       "@context": "https://schema.org",
       "@type": "EducationalOrganization",
       "name": "Académie Makkah",
-      "description": "Centre d'apprentissage des cours islamiques (Coran, Hadith, Sîra, Fiqh, langue arabe) pour enfants et femmes adultes, en ligne et en présentiel.",
+      "description": "Centre d'apprentissage des cours islamiques (Coran, Hadith, Sîra, Fiqh, langue arabe) pour enfants et femmes, en ligne et en présentiel.",
       "email": "academiemakkah@gmail.com",
       "telephone": "+224627650170"
     }
