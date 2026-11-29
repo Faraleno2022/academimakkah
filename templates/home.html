@@ -3,12 +3,12 @@
 {% load static_versioned %}
 
 {% block title %}Académie Makkah - Cours de Coran, Hadith, Sîra, Fiqh et langue arabe{% endblock %}
-{% block meta_description %}L'Académie Makkah est un centre d'apprentissage des cours islamiques (Coran, Hadith, Sîra, Fiqh, langue arabe) pour enfants et femmes adultes, en ligne et en présentiel.{% endblock %}
+{% block meta_description %}L'Académie Makkah est un centre d'apprentissage des cours islamiques (Coran, Hadith, Sîra, Fiqh, langue arabe) pour enfants et femmes, en ligne et en présentiel.{% endblock %}
 {% block og_title %}Académie Makkah - Centre d'apprentissage des cours islamiques{% endblock %}
-{% block og_description %}Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes adultes, en ligne et en présentiel.{% endblock %}
+{% block og_description %}Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes, en ligne et en présentiel.{% endblock %}
 {% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static_versioned 'images/makkah/equipe.jpg' %}{% endblock %}
 {% block twitter_title %}Académie Makkah - Centre d'apprentissage des cours islamiques{% endblock %}
-{% block twitter_description %}Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes adultes, en ligne et en présentiel.{% endblock %}
+{% block twitter_description %}Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes, en ligne et en présentiel.{% endblock %}
 {% block twitter_image %}{{ request.scheme }}://{{ request.get_host }}{% static_versioned 'images/makkah/equipe.jpg' %}{% endblock %}
 
 {% block extra_css %}
@@ -249,6 +249,10 @@
   }
   .mk-tarif-liste li:last-child { border-bottom: none; }
   .mk-tarif-liste .prix { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.5rem; color: var(--mk-vert); }
+  .mk-tarif-programme { margin-top: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--mk-bord); }
+  .mk-tarif-programme h4 { font-size: .85rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--mk-or-fonce); margin-bottom: .75rem; }
+  .mk-tarif-programme ul { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0; }
+  .mk-tarif-programme li { background: var(--mk-sable); border-radius: 2rem; padding: .35rem .9rem; font-weight: 600; color: var(--mk-vert); }
 
   /* Particularité et hadith */
   .mk-particularite {
@@ -263,10 +267,8 @@
   .mk-particularite .mk-slogan { color: var(--mk-or); }
   .mk-hadith { margin: 1.75rem 0 0; padding-top: 1.5rem; border-top: 1px solid rgba(245, 239, 226, .25); }
   .mk-hadith .mk-arabe { font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.9; color: #F5EFE2; text-align: right; margin-bottom: 1rem; }
-  .mk-hadith .mk-authenticite { color: var(--mk-or); font-weight: 700; font-size: .95rem; letter-spacing: .02em; margin-bottom: 1rem; }
-  .mk-hadith .mk-authenticite i { margin-right: .5rem; }
   .mk-hadith p { color: #CFDDD6; font-size: 1.1rem; margin-bottom: .5rem; }
-  .mk-hadith footer { color: var(--mk-or); font-weight: 600; }
+  .mk-hadith .mk-rapporteur { color: var(--mk-or); font-weight: 600; margin-bottom: 1rem; }
 
   /* Pied de page collé à la dernière section */
   .site-footer { margin-top: 0 !important; }
@@ -342,7 +344,7 @@
     <div class="mk-hero-texte">
       <p class="mk-arabe mb-0" lang="ar">أكاديمية مكة</p>
       <h1>Académie Makkah</h1>
-      <p class="lead mb-0">Centre d'apprentissage des cours islamiques pour enfants et femmes adultes.</p>
+      <p class="lead mb-0">Centre d'apprentissage des cours islamiques pour enfants et femmes.</p>
       <p class="mk-slogan" aria-label="Apprendre, comprendre, vivre">
         <span>Apprendre</span><span class="point" aria-hidden="true"></span><span>Comprendre</span><span class="point" aria-hidden="true"></span><span>Vivre</span>
       </p>
@@ -371,7 +373,7 @@
 <section class="mk-section sable mk-plein" id="apropos">
   <div class="container">
     <p class="mk-eyebrow">Qui sommes-nous</p>
-    <p class="mk-intro mb-0">Un centre d'apprentissage des cours islamiques, pensé pour les enfants et les femmes adultes.</p>
+    <p class="mk-intro mb-0">Un centre d'apprentissage des cours islamiques, pensé pour les enfants et les femmes.</p>
     <div class="mk-filet"></div>
     <p class="mk-intro-sous mb-0">Coran, Hadith, Sîra, Fiqh, langue arabe et Tarbiya : un programme complet, enseigné en ligne et en présentiel par une équipe d'enseignantes.</p>
   </div>
@@ -393,7 +395,7 @@
       <div class="col-md-6">
         <div class="mk-carte vert-bord">
           <i class="fas fa-users" aria-hidden="true"></i>
-          <h3>Les femmes adultes</h3>
+          <h3>Les femmes</h3>
           <p>Un espace dédié pour apprendre, réviser et approfondir sa religion, à son rythme.</p>
         </div>
       </div>
@@ -441,6 +443,16 @@
             <li><span>16 heures</span><span class="prix">40&nbsp;€</span></li>
             <li><span>20 heures</span><span class="prix">50&nbsp;€</span></li>
           </ul>
+          <div class="mk-tarif-programme">
+            <h4>Programme</h4>
+            <ul>
+              <li>Coran</li>
+              <li>Sîra</li>
+              <li>Hadith</li>
+              <li>Langue arabe</li>
+              <li>Fiqh</li>
+            </ul>
+          </div>
         </div>
       </div>
       <div class="col-lg-5">
@@ -450,6 +462,15 @@
             <li><span>8 heures</span><span class="prix">25&nbsp;€</span></li>
             <li><span>16 heures</span><span class="prix">50&nbsp;€</span></li>
           </ul>
+          <div class="mk-tarif-programme">
+            <h4>Programme</h4>
+            <ul>
+              <li>Coran</li>
+              <li>Tarbiya (éducation)</li>
+              <li>Fiqh</li>
+              <li>Sîra</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -549,10 +570,9 @@
         <span>Apprendre</span><span class="point" aria-hidden="true"></span><span>Comprendre</span><span class="point" aria-hidden="true"></span><span>Vivre</span>
       </p>
       <blockquote class="mk-hadith">
-        <p class="mk-authenticite"><i class="fas fa-circle-check" aria-hidden="true"></i>Authenticité : athar authentique (ṣaḥîḥ), rapporté par at-Ṭabarî dans son Tafsîr.</p>
+        <p class="mk-rapporteur">D'après Ibn Mas‘ûd, qu'Allah l'agrée</p>
         <p class="mk-arabe" lang="ar">عنِ ابن مسعودٍ، قال : كان الرجلُ منا إذا تعلَّم عشرَ آياتٍ لم يجاوزْهنَّ حتى يعرفَ معانيهن والعملَ بهن</p>
         <p>« Lorsqu'un homme parmi nous apprenait dix versets, il ne passait pas aux suivants avant d'en avoir compris le sens et mis en pratique les enseignements. »</p>
-        <footer>D'après Ibn Mas‘ûd, qu'Allah l'agrée</footer>
       </blockquote>
     </div>
 
