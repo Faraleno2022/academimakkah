@@ -51,3 +51,18 @@ class LicenceMiddlewareProductionTests(SimpleTestCase):
 
         self.assertEqual(response.status_code, 403)
         self.assertIn(b"p\xc3\xa9riode d'essai", response.content)
+
+    @override_settings(DEBUG=True)
+    @patch('ecole_moderne.licence_middleware._check_license_cached')
+    @patch('ecole_moderne.licence_middleware._check_integrity_cached')
+    def test_accueil_public_francais_et_anglais_jamais_bloque(
+        self,
+        check_integrity,
+        check_license,
+    ):
+        for chemin in ('/', '/en/'):
+            response = self.middleware(RequestFactory().get(chemin))
+
+            self.assertEqual(response.status_code, 200, chemin)
+        check_integrity.assert_not_called()
+        check_license.assert_not_called()

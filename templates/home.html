@@ -1,15 +1,23 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load static_versioned %}
+{% load langue_site %}
 
-{% block title %}Académie Makkah - Cours de Coran, Hadith, Sîra, Fiqh et langue arabe{% endblock %}
-{% block meta_description %}L'Académie Makkah est un centre d'apprentissage des cours islamiques (Coran, Hadith, Sîra, Fiqh, langue arabe) pour enfants et femmes, en ligne et en présentiel.{% endblock %}
-{% block og_title %}Académie Makkah - Centre d'apprentissage des cours islamiques{% endblock %}
-{% block og_description %}Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes, en ligne et en présentiel.{% endblock %}
+{# Page bilingue : « / » en français, « /en/ » en anglais. {% tr "français" "anglais" %} choisit le texte selon la langue de la page. #}
+
+{% block title %}{% tr "Académie Makkah - Cours de Coran, Hadith, Sîra, Fiqh et langue arabe" "Académie Makkah - Quran, Hadith, Seerah, Fiqh and Arabic courses" %}{% endblock %}
+{% block meta_description %}{% tr "L'Académie Makkah est un centre d'apprentissage des cours islamiques (Coran, Hadith, Sîra, Fiqh, langue arabe) pour enfants et femmes, en ligne et en présentiel." "Académie Makkah is a learning centre for Islamic studies (Quran, Hadith, Seerah, Fiqh, Arabic language) for children and women, online and in person." %}{% endblock %}
+{% block og_title %}{% tr "Académie Makkah - Centre d'apprentissage des cours islamiques" "Académie Makkah - Islamic studies learning centre" %}{% endblock %}
+{% block og_description %}{% tr "Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes, en ligne et en présentiel." "Quran, Hadith, Seerah, Fiqh and Arabic for children and women, online and in person." %}{% endblock %}
 {% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static_versioned 'images/makkah/equipe.jpg' %}{% endblock %}
-{% block twitter_title %}Académie Makkah - Centre d'apprentissage des cours islamiques{% endblock %}
-{% block twitter_description %}Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes, en ligne et en présentiel.{% endblock %}
+{% block twitter_title %}{% tr "Académie Makkah - Centre d'apprentissage des cours islamiques" "Académie Makkah - Islamic studies learning centre" %}{% endblock %}
+{% block twitter_description %}{% tr "Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes, en ligne et en présentiel." "Quran, Hadith, Seerah, Fiqh and Arabic for children and women, online and in person." %}{% endblock %}
 {% block twitter_image %}{{ request.scheme }}://{{ request.get_host }}{% static_versioned 'images/makkah/equipe.jpg' %}{% endblock %}
+{% block hreflang %}
+    <link rel="alternate" hreflang="fr" href="{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}">
+    <link rel="alternate" hreflang="en" href="{{ request.scheme }}://{{ request.get_host }}{% url 'home_en' %}">
+    <link rel="alternate" hreflang="x-default" href="{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}">
+{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -344,26 +352,26 @@
     <div class="mk-hero-texte">
       <p class="mk-arabe mb-0" lang="ar">أكاديمية مكة</p>
       <h1>Académie Makkah</h1>
-      <p class="lead mb-0">Centre d'apprentissage des cours islamiques pour enfants et femmes.</p>
-      <p class="mk-slogan" aria-label="Apprendre, comprendre, vivre">
-        <span>Apprendre</span><span class="point" aria-hidden="true"></span><span>Comprendre</span><span class="point" aria-hidden="true"></span><span>Vivre</span>
+      <p class="lead mb-0">{% tr "Centre d'apprentissage des cours islamiques pour enfants et femmes." "Islamic studies learning centre for children and women." %}</p>
+      <p class="mk-slogan" aria-label="{% tr 'Apprendre, comprendre, vivre' 'Learn, understand, live' %}">
+        <span>{% tr "Apprendre" "Learn" %}</span><span class="point" aria-hidden="true"></span><span>{% tr "Comprendre" "Understand" %}</span><span class="point" aria-hidden="true"></span><span>{% tr "Vivre" "Live" %}</span>
       </p>
-      <span class="mk-pastille"><i class="fas fa-globe" aria-hidden="true"></i>En ligne · <i class="fas fa-mosque" aria-hidden="true"></i>En présentiel</span>
-      <div class="mk-actions" aria-label="Actions principales">
+      <span class="mk-pastille"><i class="fas fa-globe" aria-hidden="true"></i>{% tr "En ligne" "Online" %} · <i class="fas fa-mosque" aria-hidden="true"></i>{% tr "En présentiel" "In person" %}</span>
+      <div class="mk-actions" aria-label="{% tr 'Actions principales' 'Main actions' %}">
         <a href="#contact" class="btn btn-mk btn-lg">
-          <i class="fas fa-pen-to-square" aria-hidden="true"></i>S'inscrire
+          <i class="fas fa-pen-to-square" aria-hidden="true"></i>{% tr "S'inscrire" "Enrol" %}
         </a>
         <a href="#matieres" class="btn btn-mk-contour btn-lg">
-          <i class="fas fa-book-quran" aria-hidden="true"></i>Nos cours
+          <i class="fas fa-book-quran" aria-hidden="true"></i>{% tr "Nos cours" "Our courses" %}
         </a>
         <a href="{% url 'utilisateurs:login' %}" class="btn btn-mk-contour btn-lg">
-          <i class="fas fa-lock" aria-hidden="true"></i>Espace de gestion
+          <i class="fas fa-lock" aria-hidden="true"></i>{% tr "Espace de gestion" "Staff area" %}
         </a>
       </div>
     </div>
     <div class="mk-hero-photo">
       <img src="{% static_versioned 'images/makkah/equipe.jpg' %}"
-           alt="L'équipe de l'Académie Makkah réunie autour d'une table de travail"
+           alt="{% tr "L'équipe de l'Académie Makkah réunie autour d'une table de travail" "The Académie Makkah team gathered around a work table" %}"
            loading="eager" decoding="async" fetchpriority="high" width="810" height="1080">
     </div>
   </div>
@@ -372,31 +380,31 @@
 <!-- Qui sommes-nous -->
 <section class="mk-section sable mk-plein" id="apropos">
   <div class="container">
-    <p class="mk-eyebrow">Qui sommes-nous</p>
-    <p class="mk-intro mb-0">Un centre d'apprentissage des cours islamiques, pensé pour les enfants et les femmes.</p>
+    <p class="mk-eyebrow">{% tr "Qui sommes-nous" "About us" %}</p>
+    <p class="mk-intro mb-0">{% tr "Un centre d'apprentissage des cours islamiques, pensé pour les enfants et les femmes." "An Islamic studies learning centre, designed for children and women." %}</p>
     <div class="mk-filet"></div>
-    <p class="mk-intro-sous mb-0">Coran, Hadith, Sîra, Fiqh, langue arabe et Tarbiya : un programme complet, enseigné en ligne et en présentiel par une équipe d'enseignantes.</p>
+    <p class="mk-intro-sous mb-0">{% tr "Coran, Hadith, Sîra, Fiqh, langue arabe et Tarbiya : un programme complet, enseigné en ligne et en présentiel par une équipe d'enseignantes." "Quran, Hadith, Seerah, Fiqh, Arabic language and Tarbiya: a complete programme, taught online and in person by a team of women teachers." %}</p>
   </div>
 </section>
 
 <!-- Publics -->
 <section class="mk-section mk-plein" id="publics" style="background: var(--mk-ivoire);">
   <div class="container">
-    <p class="mk-eyebrow">Pour qui</p>
-    <h2 class="mk-titre mb-4">Deux publics</h2>
+    <p class="mk-eyebrow">{% tr "Pour qui" "Who it's for" %}</p>
+    <h2 class="mk-titre mb-4">{% tr "Deux publics" "Two audiences" %}</h2>
     <div class="row g-4">
       <div class="col-md-6">
         <div class="mk-carte">
           <i class="fas fa-child-reaching" aria-hidden="true"></i>
-          <h3>Les enfants</h3>
-          <p>Lecture du Coran, bases de l'arabe et premiers enseignements, adaptés à leur âge.</p>
+          <h3>{% tr "Les enfants" "Children" %}</h3>
+          <p>{% tr "Lecture du Coran, bases de l'arabe et premiers enseignements, adaptés à leur âge." "Quran reading, the basics of Arabic and first teachings, adapted to their age." %}</p>
         </div>
       </div>
       <div class="col-md-6">
         <div class="mk-carte vert-bord">
           <i class="fas fa-users" aria-hidden="true"></i>
-          <h3>Les femmes</h3>
-          <p>Un espace dédié pour apprendre, réviser et approfondir sa religion, à son rythme.</p>
+          <h3>{% tr "Les femmes" "Women" %}</h3>
+          <p>{% tr "Un espace dédié pour apprendre, réviser et approfondir sa religion, à son rythme." "A dedicated space to learn, revise and deepen your knowledge of the religion, at your own pace." %}</p>
         </div>
       </div>
     </div>
@@ -406,21 +414,21 @@
 <!-- Modalités -->
 <section class="mk-section vert mk-plein" id="modalites">
   <div class="container">
-    <p class="mk-eyebrow">Modalités</p>
-    <h2 class="mk-titre mb-4">Deux façons d'apprendre</h2>
+    <p class="mk-eyebrow">{% tr "Modalités" "How we teach" %}</p>
+    <h2 class="mk-titre mb-4">{% tr "Deux façons d'apprendre" "Two ways to learn" %}</h2>
     <div class="row g-4">
       <div class="col-md-6">
         <div class="mk-modalite">
           <i class="fas fa-laptop-house" aria-hidden="true"></i>
-          <h3>En ligne</h3>
-          <p>Suivre les cours depuis chez soi, où que l'on soit.</p>
+          <h3>{% tr "En ligne" "Online" %}</h3>
+          <p>{% tr "Suivre les cours depuis chez soi, où que l'on soit." "Follow the courses from home, wherever you are." %}</p>
         </div>
       </div>
       <div class="col-md-6">
         <div class="mk-modalite">
           <i class="fas fa-mosque" aria-hidden="true"></i>
-          <h3>En présentiel</h3>
-          <p>Des cours en salle, au sein de l'académie, avec les enseignantes.</p>
+          <h3>{% tr "En présentiel" "In person" %}</h3>
+          <p>{% tr "Des cours en salle, au sein de l'académie, avec les enseignantes." "Classroom lessons at the academy, with our teachers." %}</p>
         </div>
       </div>
     </div>
@@ -430,26 +438,26 @@
 <!-- Tarifs -->
 <section class="mk-section mk-plein" id="tarifs" style="background: var(--mk-ivoire);">
   <div class="container">
-    <p class="mk-eyebrow">Tarifs</p>
-    <h2 class="mk-titre mb-4">Nos formules</h2>
+    <p class="mk-eyebrow">{% tr "Tarifs" "Fees" %}</p>
+    <h2 class="mk-titre mb-4">{% tr "Nos formules" "Our packages" %}</h2>
     <div class="row g-4">
       <div class="col-lg-7">
         <div class="mk-tarif-carte">
-          <h3><i class="fas fa-child-reaching" aria-hidden="true"></i>Pour les enfants</h3>
+          <h3><i class="fas fa-child-reaching" aria-hidden="true"></i>{% tr "Pour les enfants" "For children" %}</h3>
           <ul class="mk-tarif-liste">
-            <li><span>4 heures</span><span class="prix">10&nbsp;€</span></li>
-            <li><span>8 heures</span><span class="prix">20&nbsp;€</span></li>
-            <li><span>12 heures</span><span class="prix">30&nbsp;€</span></li>
-            <li><span>16 heures</span><span class="prix">40&nbsp;€</span></li>
-            <li><span>20 heures</span><span class="prix">50&nbsp;€</span></li>
+            <li><span>{% tr "4 heures" "4 hours" %}</span><span class="prix">10&nbsp;€</span></li>
+            <li><span>{% tr "8 heures" "8 hours" %}</span><span class="prix">20&nbsp;€</span></li>
+            <li><span>{% tr "12 heures" "12 hours" %}</span><span class="prix">30&nbsp;€</span></li>
+            <li><span>{% tr "16 heures" "16 hours" %}</span><span class="prix">40&nbsp;€</span></li>
+            <li><span>{% tr "20 heures" "20 hours" %}</span><span class="prix">50&nbsp;€</span></li>
           </ul>
           <div class="mk-tarif-programme">
-            <h4>Programme</h4>
+            <h4>{% tr "Programme" "Programme" %}</h4>
             <ul>
-              <li>Coran</li>
-              <li>Sîra</li>
+              <li>{% tr "Coran" "Quran" %}</li>
+              <li>{% tr "Sîra" "Seerah" %}</li>
               <li>Hadith</li>
-              <li>Langue arabe</li>
+              <li>{% tr "Langue arabe" "Arabic language" %}</li>
               <li>Fiqh</li>
             </ul>
           </div>
@@ -457,18 +465,18 @@
       </div>
       <div class="col-lg-5">
         <div class="mk-tarif-carte vert-bord">
-          <h3><i class="fas fa-users" aria-hidden="true"></i>Pour les femmes</h3>
+          <h3><i class="fas fa-users" aria-hidden="true"></i>{% tr "Pour les femmes" "For women" %}</h3>
           <ul class="mk-tarif-liste">
-            <li><span>8 heures</span><span class="prix">25&nbsp;€</span></li>
-            <li><span>16 heures</span><span class="prix">50&nbsp;€</span></li>
+            <li><span>{% tr "8 heures" "8 hours" %}</span><span class="prix">25&nbsp;€</span></li>
+            <li><span>{% tr "16 heures" "16 hours" %}</span><span class="prix">50&nbsp;€</span></li>
           </ul>
           <div class="mk-tarif-programme">
-            <h4>Programme</h4>
+            <h4>{% tr "Programme" "Programme" %}</h4>
             <ul>
-              <li>Coran</li>
-              <li>Tarbiya (éducation)</li>
+              <li>{% tr "Coran" "Quran" %}</li>
+              <li>{% tr "Tarbiya (éducation)" "Tarbiya (education)" %}</li>
               <li>Fiqh</li>
-              <li>Sîra</li>
+              <li>{% tr "Sîra" "Seerah" %}</li>
             </ul>
           </div>
         </div>
@@ -480,49 +488,49 @@
 <!-- Programme : les six matières -->
 <section class="mk-section sable mk-plein" id="matieres">
   <div class="container">
-    <p class="mk-eyebrow">Programme</p>
-    <h2 class="mk-titre mb-4">Six matières</h2>
+    <p class="mk-eyebrow">{% tr "Programme" "Programme" %}</p>
+    <h2 class="mk-titre mb-4">{% tr "Six matières" "Six subjects" %}</h2>
     <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-lg-3">
       <div class="col">
         <div class="mk-matiere">
           <span class="mk-arabe" lang="ar">القرآن</span>
-          <h3>Le Coran</h3>
-          <p>Mémorisation, compréhension des versets, méditation sur leurs sens et mise en pratique.</p>
+          <h3>{% tr "Le Coran" "The Quran" %}</h3>
+          <p>{% tr "Mémorisation, compréhension des versets, méditation sur leurs sens et mise en pratique." "Memorisation, understanding of the verses, reflection on their meanings and putting them into practice." %}</p>
         </div>
       </div>
       <div class="col">
         <div class="mk-matiere">
           <span class="mk-arabe" lang="ar">الحديث</span>
-          <h3>Le Hadith prophétique</h3>
-          <p>Compréhension de ses enseignements, découverte de leurs finalités et mise en pratique.</p>
+          <h3>{% tr "Le Hadith prophétique" "The Prophetic Hadith" %}</h3>
+          <p>{% tr "Compréhension de ses enseignements, découverte de leurs finalités et mise en pratique." "Understanding its teachings, discovering their purposes and putting them into practice." %}</p>
         </div>
       </div>
       <div class="col">
         <div class="mk-matiere">
           <span class="mk-arabe" lang="ar">السيرة</span>
-          <h3>La Sîra prophétique</h3>
-          <p>Connaissance de la vie du Prophète ﷺ, enseignements à en tirer et application dans la vie quotidienne.</p>
+          <h3>{% tr "La Sîra prophétique" "The Prophetic Seerah" %}</h3>
+          <p>{% tr "Connaissance de la vie du Prophète ﷺ, enseignements à en tirer et application dans la vie quotidienne." "Knowing the life of the Prophet ﷺ, the lessons to draw from it and applying them in daily life." %}</p>
         </div>
       </div>
       <div class="col">
         <div class="mk-matiere">
           <span class="mk-arabe" lang="ar">الفقه</span>
-          <h3>Le Fiqh</h3>
-          <p>Compréhension des règles, découverte de leur sens et application dans la vie quotidienne.</p>
+          <h3>{% tr "Le Fiqh" "Fiqh" %}</h3>
+          <p>{% tr "Compréhension des règles, découverte de leur sens et application dans la vie quotidienne." "Understanding the rulings, discovering their meaning and applying them in daily life." %}</p>
         </div>
       </div>
       <div class="col">
         <div class="mk-matiere">
           <span class="mk-arabe" lang="ar">العربية</span>
-          <h3>La langue arabe</h3>
-          <p>Communication orale, lecture, écriture et expression.</p>
+          <h3>{% tr "La langue arabe" "The Arabic language" %}</h3>
+          <p>{% tr "Communication orale, lecture, écriture et expression." "Speaking, reading, writing and self-expression." %}</p>
         </div>
       </div>
       <div class="col">
         <div class="mk-matiere">
           <span class="mk-arabe" lang="ar">التربية</span>
-          <h3>La Tarbiya</h3>
-          <p>Éducation islamique : bon comportement, valeurs et belles manières, à vivre au quotidien.</p>
+          <h3>{% tr "La Tarbiya" "Tarbiya" %}</h3>
+          <p>{% tr "Éducation islamique : bon comportement, valeurs et belles manières, à vivre au quotidien." "Islamic education: good conduct, values and fine manners, to live by every day." %}</p>
         </div>
       </div>
     </div>
@@ -532,24 +540,24 @@
 <!-- Équipe -->
 <section class="mk-section mk-plein" id="equipe" style="background: var(--mk-ivoire);">
   <div class="container">
-    <p class="mk-eyebrow">Notre équipe</p>
-    <h2 class="mk-titre mb-4">Celles qui animent l'académie</h2>
+    <p class="mk-eyebrow">{% tr "Notre équipe" "Our team" %}</p>
+    <h2 class="mk-titre mb-4">{% tr "Celles qui animent l'académie" "The women who run the academy" %}</h2>
     <div class="row g-4 row-cols-2 row-cols-lg-4">
       <figure class="col mk-portrait mb-0">
-        <img src="{% static_versioned 'images/makkah/enseignante3.jpg' %}" alt="Mme Mariama Késso Sow, présidente" loading="lazy" decoding="async">
-        <figcaption><strong>Mme Mariama Késso Sow</strong><span>Présidente</span></figcaption>
+        <img src="{% static_versioned 'images/makkah/enseignante3.jpg' %}" alt="{% tr 'Mme Mariama Késso Sow, présidente' 'Mrs Mariama Késso Sow, President' %}" loading="lazy" decoding="async">
+        <figcaption><strong>{% tr "Mme Mariama Késso Sow" "Mrs Mariama Késso Sow" %}</strong><span>{% tr "Présidente" "President" %}</span></figcaption>
       </figure>
       <figure class="col mk-portrait mb-0">
-        <img src="{% static_versioned 'images/makkah/enseignante1.jpg' %}" alt="Dr Aminata Diallo, directrice des programmes" loading="lazy" decoding="async">
-        <figcaption><strong>Dr Aminata Diallo</strong><span>Directrice des programmes</span></figcaption>
+        <img src="{% static_versioned 'images/makkah/enseignante1.jpg' %}" alt="{% tr 'Dr Aminata Diallo, directrice des programmes' 'Dr Aminata Diallo, Programme Director' %}" loading="lazy" decoding="async">
+        <figcaption><strong>Dr Aminata Diallo</strong><span>{% tr "Directrice des programmes" "Programme Director" %}</span></figcaption>
       </figure>
       <figure class="col mk-portrait mb-0">
-        <img src="{% static_versioned 'images/makkah/enseignante4.jpg' %}" alt="Mme Aïssatou Barry, trésorière" loading="lazy" decoding="async">
-        <figcaption><strong>Mme Aïssatou Barry</strong><span>Trésorière</span></figcaption>
+        <img src="{% static_versioned 'images/makkah/enseignante4.jpg' %}" alt="{% tr 'Mme Aïssatou Barry, trésorière' 'Mrs Aïssatou Barry, Treasurer' %}" loading="lazy" decoding="async">
+        <figcaption><strong>{% tr "Mme Aïssatou Barry" "Mrs Aïssatou Barry" %}</strong><span>{% tr "Trésorière" "Treasurer" %}</span></figcaption>
       </figure>
       <figure class="col mk-portrait mb-0">
-        <img src="{% static_versioned 'images/makkah/enseignante2.jpg' %}" alt="Mme Haby Késso Diallo, chargée des relations publiques" loading="lazy" decoding="async">
-        <figcaption><strong>Mme Haby Késso Diallo</strong><span>Chargée des relations publiques</span></figcaption>
+        <img src="{% static_versioned 'images/makkah/enseignante2.jpg' %}" alt="{% tr 'Mme Haby Késso Diallo, chargée des relations publiques' 'Mrs Haby Késso Diallo, Public Relations Officer' %}" loading="lazy" decoding="async">
+        <figcaption><strong>{% tr "Mme Haby Késso Diallo" "Mrs Haby Késso Diallo" %}</strong><span>{% tr "Chargée des relations publiques" "Public Relations Officer" %}</span></figcaption>
       </figure>
     </div>
   </div>
@@ -558,21 +566,21 @@
 <!-- Atouts -->
 <section class="mk-section sable mk-plein" id="atouts">
   <div class="container">
-    <p class="mk-eyebrow">Nos atouts</p>
-    <h2 class="mk-titre mb-3">Pourquoi choisir l'Académie Makkah ?</h2>
-    <p class="mk-intro-sous mb-4">À l'Académie Makkah, chaque apprentissage prend vie ! À travers des histoires, des vidéos, des dialogues, des mises en situation et des activités pratiques, les enfants et les femmes découvrent, comprennent et appliquent ce qu'ils apprennent.</p>
+    <p class="mk-eyebrow">{% tr "Nos atouts" "Our strengths" %}</p>
+    <h2 class="mk-titre mb-3">{% tr "Pourquoi choisir l'Académie Makkah ?" "Why choose Académie Makkah?" %}</h2>
+    <p class="mk-intro-sous mb-4">{% tr "À l'Académie Makkah, chaque apprentissage prend vie ! À travers des histoires, des vidéos, des dialogues, des mises en situation et des activités pratiques, les enfants et les femmes découvrent, comprennent et appliquent ce qu'ils apprennent." "At Académie Makkah, every lesson comes to life! Through stories, videos, dialogues, role-play and hands-on activities, children and women discover, understand and apply what they learn." %}</p>
 
     <div class="mk-particularite mb-5">
-      <p class="mk-eyebrow">Notre particularité</p>
-      <h3>Comprendre le sens et mettre en pratique les enseignements.</h3>
-      <p class="mb-3">Nous ne cherchons pas seulement à transmettre des connaissances : nous apprenons aux enfants et aux femmes à les comprendre et à les vivre au quotidien.</p>
+      <p class="mk-eyebrow">{% tr "Notre particularité" "What makes us different" %}</p>
+      <h3>{% tr "Comprendre le sens et mettre en pratique les enseignements." "Understanding the meaning and putting the teachings into practice." %}</h3>
+      <p class="mb-3">{% tr "Nous ne cherchons pas seulement à transmettre des connaissances : nous apprenons aux enfants et aux femmes à les comprendre et à les vivre au quotidien." "We do not only seek to pass on knowledge: we teach children and women to understand it and live by it every day." %}</p>
       <p class="mk-slogan">
-        <span>Apprendre</span><span class="point" aria-hidden="true"></span><span>Comprendre</span><span class="point" aria-hidden="true"></span><span>Vivre</span>
+        <span>{% tr "Apprendre" "Learn" %}</span><span class="point" aria-hidden="true"></span><span>{% tr "Comprendre" "Understand" %}</span><span class="point" aria-hidden="true"></span><span>{% tr "Vivre" "Live" %}</span>
       </p>
       <blockquote class="mk-hadith">
-        <p class="mk-rapporteur">D'après Ibn Mas‘ûd, qu'Allah l'agrée</p>
+        <p class="mk-rapporteur">{% tr "D'après Ibn Mas‘ûd, qu'Allah l'agrée" "Reported by Ibn Mas‘ûd, may Allah be pleased with him" %}</p>
         <p class="mk-arabe" lang="ar">عنِ ابن مسعودٍ، قال : كان الرجلُ منا إذا تعلَّم عشرَ آياتٍ لم يجاوزْهنَّ حتى يعرفَ معانيهن والعملَ بهن</p>
-        <p>« Lorsqu'un homme parmi nous apprenait dix versets, il ne passait pas aux suivants avant d'en avoir compris le sens et mis en pratique les enseignements. »</p>
+        <p>{% tr "« Lorsqu'un homme parmi nous apprenait dix versets, il ne passait pas aux suivants avant d'en avoir compris le sens et mis en pratique les enseignements. »" "“When a man among us learned ten verses, he would not move on to the next ones until he had understood their meaning and put their teachings into practice.”" %}</p>
       </blockquote>
     </div>
 
@@ -580,22 +588,22 @@
       <div class="col-md-4">
         <div class="mk-atout">
           <div class="num">01</div>
-          <h3>Une équipe féminine</h3>
-          <p>Des enseignantes pour accompagner les enfants et les femmes.</p>
+          <h3>{% tr "Une équipe féminine" "A team of women" %}</h3>
+          <p>{% tr "Des enseignantes pour accompagner les enfants et les femmes." "Women teachers to guide children and women." %}</p>
         </div>
       </div>
       <div class="col-md-4">
         <div class="mk-atout">
           <div class="num">02</div>
-          <h3>Un programme complet</h3>
-          <p>Six matières, du Coran à la Tarbiya.</p>
+          <h3>{% tr "Un programme complet" "A complete programme" %}</h3>
+          <p>{% tr "Six matières, du Coran à la Tarbiya." "Six subjects, from the Quran to Tarbiya." %}</p>
         </div>
       </div>
       <div class="col-md-4">
         <div class="mk-atout">
           <div class="num">03</div>
-          <h3>La souplesse</h3>
-          <p>En ligne ou en présentiel, selon vos besoins.</p>
+          <h3>{% tr "La souplesse" "Flexibility" %}</h3>
+          <p>{% tr "En ligne ou en présentiel, selon vos besoins." "Online or in person, to suit your needs." %}</p>
         </div>
       </div>
     </div>
@@ -607,8 +615,8 @@
   <div class="container">
     <div class="row g-5 align-items-center">
       <div class="col-lg-7">
-        <p class="mk-eyebrow">Inscriptions et contact</p>
-        <h2 class="mk-titre">Rejoignez l'Académie Makkah</h2>
+        <p class="mk-eyebrow">{% tr "Inscriptions et contact" "Enrolment and contact" %}</p>
+        <h2 class="mk-titre">{% tr "Rejoignez l'Académie Makkah" "Join Académie Makkah" %}</h2>
         <div class="mk-filet"></div>
         <div class="mk-contact-ligne">
           <i class="fas fa-phone" aria-hidden="true"></i>
@@ -625,15 +633,15 @@
       </div>
       <div class="col-lg-5">
         <div class="mk-espaces">
-          <h3><i class="fas fa-file-alt me-2" aria-hidden="true"></i>Espace parents</h3>
-          <p>Consultez le rapport de votre enfant : notes, classements et activités.</p>
+          <h3><i class="fas fa-file-alt me-2" aria-hidden="true"></i>{% tr "Espace parents" "Parents' area" %}</h3>
+          <p>{% tr "Consultez le rapport de votre enfant : notes, classements et activités." "View your child's report: marks, rankings and activities (in French)." %}</p>
           <a href="{% url 'rapport_scolaire' %}" class="btn btn-light mb-4" target="_blank" rel="noopener">
-            <i class="fas fa-download me-2" aria-hidden="true"></i>Voir le rapport
+            <i class="fas fa-download me-2" aria-hidden="true"></i>{% tr "Voir le rapport" "View the report" %}
           </a>
-          <h3><i class="fas fa-lock me-2" aria-hidden="true"></i>Espace de gestion</h3>
-          <p>Réservé à l'équipe de l'académie.</p>
+          <h3><i class="fas fa-lock me-2" aria-hidden="true"></i>{% tr "Espace de gestion" "Staff area" %}</h3>
+          <p>{% tr "Réservé à l'équipe de l'académie." "Reserved for the academy team." %}</p>
           <a href="{% url 'utilisateurs:login' %}" class="btn btn-light">
-            <i class="fas fa-right-to-bracket me-2" aria-hidden="true"></i>Se connecter
+            <i class="fas fa-right-to-bracket me-2" aria-hidden="true"></i>{% tr "Se connecter" "Sign in" %}
           </a>
         </div>
       </div>

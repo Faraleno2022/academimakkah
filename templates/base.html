@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ langue|default:'fr' }}">
 <head>
     {% load static %}
-    {% load static_versioned sync_tags %}
+    {% load static_versioned sync_tags langue_site %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}G.S HKD{% endblock %}</title>
@@ -12,6 +12,7 @@
     <meta name="robots" content="{% block meta_robots %}index,follow{% endblock %}">
     <meta name="theme-color" content="#0d6efd">
     <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    {% block hreflang %}{% endblock %}
 
     {# Open Graph (Facebook, WhatsApp, LinkedIn, etc.) #}
     <meta property="og:type" content="website">
@@ -20,7 +21,7 @@
     <meta property="og:description" content="{% block og_description %}Coran, Hadith, Sîra, Fiqh et langue arabe pour enfants et femmes, en ligne et en présentiel.{% endblock %}">
     <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
     <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static_versioned 'images/optimized/ecole.webp' %}{% endblock %}">
-    <meta property="og:locale" content="fr_FR">
+    <meta property="og:locale" content="{% tr 'fr_FR' 'en_GB' %}">
 
     {# Twitter Card #}
     <meta name="twitter:card" content="summary_large_image">
@@ -327,6 +328,10 @@
             left: auto;
         }
 
+        /* Choix de la langue (FR | EN) : les deux liens restent côte à côte, même dans le menu replié */
+        .app-navbar .langue-choix { padding-left: 0.7rem; color: rgba(255, 255, 255, 0.75); }
+        html .app-navbar .navbar-nav .langue-choix .nav-link { width: auto; }
+
         /* Footer */
         .site-footer {
             border-top: 1px solid #e9ecef;
@@ -338,16 +343,17 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    {% url 'home' as url_accueil_fr %}{% url 'home_en' as url_accueil_en %}
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top app-navbar">
         <div class="container-fluid">
-            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+            <a class="navbar-brand d-flex align-items-center" href="{% tr url_accueil_fr url_accueil_en %}">
                 <i class="fas fa-mosque me-2" aria-hidden="true"></i>
                 <span>{{ user_ecole.nom|default:"Académie Makkah" }}</span>
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                    aria-controls="navbarNav" aria-expanded="false" aria-label="Ouvrir le menu principal">
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="{% tr 'Ouvrir le menu principal' 'Open the main menu' %}">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -355,33 +361,34 @@
                 <ul class="navbar-nav me-auto">
                     {% with allowed=user_profil.allowed_menus %}
                     {% if not user.is_authenticated %}
+                        {% tr url_accueil_fr url_accueil_en as url_accueil %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'home' %}">
-                                <i class="fas fa-home me-1"></i>Accueil
+                            <a class="nav-link" href="{{ url_accueil }}">
+                                <i class="fas fa-home me-1"></i>{% tr 'Accueil' 'Home' %}
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'home' %}#matieres">
-                                <i class="fas fa-book-quran me-1"></i>Nos cours
+                            <a class="nav-link" href="{{ url_accueil }}#matieres">
+                                <i class="fas fa-book-quran me-1"></i>{% tr 'Nos cours' 'Our courses' %}
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'home' %}#tarifs">
-                                <i class="fas fa-tags me-1"></i>Tarifs
+                            <a class="nav-link" href="{{ url_accueil }}#tarifs">
+                                <i class="fas fa-tags me-1"></i>{% tr 'Tarifs' 'Fees' %}
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'home' %}#equipe">
-                                <i class="fas fa-users me-1"></i>Notre équipe
+                            <a class="nav-link" href="{{ url_accueil }}#equipe">
+                                <i class="fas fa-users me-1"></i>{% tr 'Notre équipe' 'Our team' %}
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'rapport_scolaire' %}">
-                                <i class="fas fa-file-alt me-1"></i>Rapport scolaire
+                                <i class="fas fa-file-alt me-1"></i>{% tr 'Rapport scolaire' 'School report' %}
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'home' %}#contact">
+                            <a class="nav-link" href="{{ url_accueil }}#contact">
                                 <i class="fas fa-envelope me-1"></i>Contact
                             </a>
                         </li>
@@ -734,9 +741,18 @@
                             </ul>
                         </li>
                     {% else %}
+                        {% if langue %}
+                        {# Choix de la langue, sur la page d'accueil publique seulement #}
+                        <li class="nav-item d-flex align-items-center langue-choix" aria-label="{% tr 'Langue' 'Language' %}">
+                            <i class="fas fa-language me-1" aria-hidden="true"></i>
+                            <a class="nav-link px-1{% if langue == 'fr' %} active fw-bold{% endif %}" href="{{ url_accueil_fr }}" lang="fr" hreflang="fr"{% if langue == 'fr' %} aria-current="page"{% endif %} title="Français">FR</a>
+                            <span class="text-white-50" aria-hidden="true">|</span>
+                            <a class="nav-link px-1{% if langue == 'en' %} active fw-bold{% endif %}" href="{{ url_accueil_en }}" lang="en" hreflang="en"{% if langue == 'en' %} aria-current="page"{% endif %} title="English">EN</a>
+                        </li>
+                        {% endif %}
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'utilisateurs:login' %}">
-                                <i class="fas fa-sign-in-alt me-1"></i>Connexion
+                                <i class="fas fa-sign-in-alt me-1"></i>{% tr 'Connexion' 'Sign in' %}
                             </a>
                         </li>
                     {% endif %}
@@ -826,12 +842,12 @@
             <div class="row align-items-center">
                 <div class="col-md-6">
                     <small>
-                        &copy; {% now "Y" %} {{ user_ecole.nom|default:"Académie Makkah" }}. Tous droits réservés.
+                        &copy; {% now "Y" %} {{ user_ecole.nom|default:"Académie Makkah" }}. {% tr 'Tous droits réservés.' 'All rights reserved.' %}
                     </small>
                 </div>
                 <div class="col-md-6 text-md-end mt-2 mt-md-0">
-                    <a href="{% url 'home' %}" class="text-light text-decoration-none me-3">
-                        <i class="fas fa-home me-1"></i>Accueil
+                    <a href="{% tr url_accueil_fr url_accueil_en %}" class="text-light text-decoration-none me-3">
+                        <i class="fas fa-home me-1"></i>{% tr 'Accueil' 'Home' %}
                     </a>
                     <a href="tel:+224627650170" class="text-light text-decoration-none me-3"><i class="fas fa-phone me-1"></i> +224 627 65 01 70</a>
                     <a href="mailto:academiemakkah@gmail.com" class="text-light text-decoration-none">
@@ -959,7 +975,7 @@
                 marquer(declencheur, 'collapsed', !ouvert);
                 declencheur.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
                 if (declencheur.classList.contains('navbar-toggler')) {
-                    declencheur.setAttribute('aria-label', ouvert ? 'Fermer le menu principal' : 'Ouvrir le menu principal');
+                    declencheur.setAttribute('aria-label', ouvert ? '{% tr "Fermer le menu principal" "Close the main menu" %}' : '{% tr "Ouvrir le menu principal" "Open the main menu" %}');
                 }
             });
         }
