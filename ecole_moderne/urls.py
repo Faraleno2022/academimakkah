@@ -103,8 +103,10 @@ urlpatterns = [
     path('api/v1/license/activate/', activate_license, name='license_api_activate_slash'),
     path('api/v1/license/verify', verify_license, name='license_api_verify'),
     path('api/v1/license/verify/', verify_license, name='license_api_verify_slash'),
-    path('', TemplateView.as_view(template_name='home.html'), name='home'),
-    path('index/', TemplateView.as_view(template_name='home.html'), name='index'),
+    # Accueil public bilingue : « / » en français, « /en/ » en anglais (voir eleves/templatetags/langue_site.py).
+    path('', TemplateView.as_view(template_name='home.html', extra_context={'langue': 'fr'}), name='home'),
+    path('en/', TemplateView.as_view(template_name='home.html', extra_context={'langue': 'en'}), name='home_en'),
+    path('index/', TemplateView.as_view(template_name='home.html', extra_context={'langue': 'fr'}), name='index'),
     path('robots.txt', robots_txt, name='robots_txt'),
     path('sitemap.xml', sitemap_xml, name='sitemap_xml'),
     path('fonctionnalites/', TemplateView.as_view(template_name='public/fonctionnalites.html'), name='fonctionnalites'),

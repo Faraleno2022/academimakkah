@@ -152,6 +152,7 @@ class LicenceMiddleware:
     )
     EXEMPT_EXACT = {
         '/',
+        '/en/',  # accueil public en anglais
         '/index/',
         '/robots.txt',
         '/sitemap.xml',

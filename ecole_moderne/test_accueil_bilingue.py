@@ -1,0 +1,40 @@
+"""Page d'accueil publique en français (« / ») et en anglais (« /en/ »)."""
+from django.test import TestCase
+from django.urls import reverse
+
+
+class AccueilBilingueTests(TestCase):
+    def test_accueil_francais_inchange_avec_lien_vers_l_anglais(self):
+        response = self.client.get(reverse('home'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<html lang="fr">')
+        self.assertContains(response, 'Nos formules')
+        self.assertContains(response, 'Pour les femmes')
+        self.assertContains(response, 'Tarbiya (éducation)')
+        self.assertContains(response, 'après Ibn Mas‘ûd, qu')
+        self.assertContains(response, 'href="/en/" lang="en" hreflang="en"')
+        self.assertContains(response, 'hreflang="en" href="http://testserver/en/"')
+        self.assertNotContains(response, 'Our packages')
+
+    def test_accueil_anglais_entierement_traduit(self):
+        response = self.client.get(reverse('home_en'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<html lang="en">')
+        for texte in (
+            'Our packages', 'For children', 'For women', '4 hours', 'Tarbiya (education)',
+            'Six subjects', 'Our team', 'Why choose Académie Makkah?',
+            'Reported by Ibn Mas‘ûd', 'Join Académie Makkah', 'Our courses', 'Sign in',
+            'All rights reserved.', 'content="en_GB"',
+        ):
+            self.assertContains(response, texte)
+        for texte in (
+            'Nos formules', 'Pour les enfants', 'Pour les femmes', 'heures', 'Six matières',
+            'Notre équipe', 'Rejoignez', 'Nos cours', 'Connexion', 'Tous droits réservés',
+            'pensé pour les enfants', 'En présentiel', 'Espace de gestion',
+        ):
+            self.assertNotContains(response, texte)
+        # Les liens du menu restent sur la version anglaise.
+        self.assertContains(response, 'href="/en/#tarifs"')
+        self.assertContains(response, 'href="/en/" lang="en" hreflang="en" aria-current="page"')
