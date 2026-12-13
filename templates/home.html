@@ -257,7 +257,7 @@
   }
   .mk-tarif-liste li:last-child { border-bottom: none; }
   .mk-tarif-liste .prix { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.5rem; color: var(--mk-vert); }
-  .mk-tarif-programme { margin-top: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--mk-bord); }
+  .mk-tarif-programme { margin-bottom: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--mk-bord); }
   .mk-tarif-programme h4 { font-size: .85rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--mk-or-fonce); margin-bottom: .75rem; }
   .mk-tarif-programme ul { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0; }
   .mk-tarif-programme li { background: var(--mk-sable); border-radius: 2rem; padding: .35rem .9rem; font-weight: 600; color: var(--mk-vert); }
@@ -444,13 +444,6 @@
       <div class="col-lg-7">
         <div class="mk-tarif-carte">
           <h3><i class="fas fa-child-reaching" aria-hidden="true"></i>{% tr "Pour les enfants" "For children" %}</h3>
-          <ul class="mk-tarif-liste">
-            <li><span>{% tr "4 heures" "4 hours" %}</span><span class="prix">10&nbsp;€</span></li>
-            <li><span>{% tr "8 heures" "8 hours" %}</span><span class="prix">20&nbsp;€</span></li>
-            <li><span>{% tr "12 heures" "12 hours" %}</span><span class="prix">30&nbsp;€</span></li>
-            <li><span>{% tr "16 heures" "16 hours" %}</span><span class="prix">40&nbsp;€</span></li>
-            <li><span>{% tr "20 heures" "20 hours" %}</span><span class="prix">50&nbsp;€</span></li>
-          </ul>
           <div class="mk-tarif-programme">
             <h4>{% tr "Programme" "Programme" %}</h4>
             <ul>
@@ -461,15 +454,18 @@
               <li>Fiqh</li>
             </ul>
           </div>
+          <ul class="mk-tarif-liste">
+            <li><span>{% tr "4 heures" "4 hours" %}</span><span class="prix">10&nbsp;€</span></li>
+            <li><span>{% tr "8 heures" "8 hours" %}</span><span class="prix">20&nbsp;€</span></li>
+            <li><span>{% tr "12 heures" "12 hours" %}</span><span class="prix">30&nbsp;€</span></li>
+            <li><span>{% tr "16 heures" "16 hours" %}</span><span class="prix">40&nbsp;€</span></li>
+            <li><span>{% tr "20 heures" "20 hours" %}</span><span class="prix">50&nbsp;€</span></li>
+          </ul>
         </div>
       </div>
       <div class="col-lg-5">
         <div class="mk-tarif-carte vert-bord">
           <h3><i class="fas fa-users" aria-hidden="true"></i>{% tr "Pour les femmes" "For women" %}</h3>
-          <ul class="mk-tarif-liste">
-            <li><span>{% tr "8 heures" "8 hours" %}</span><span class="prix">25&nbsp;€</span></li>
-            <li><span>{% tr "16 heures" "16 hours" %}</span><span class="prix">50&nbsp;€</span></li>
-          </ul>
           <div class="mk-tarif-programme">
             <h4>{% tr "Programme" "Programme" %}</h4>
             <ul>
@@ -479,6 +475,10 @@
               <li>{% tr "Sîra" "Seerah" %}</li>
             </ul>
           </div>
+          <ul class="mk-tarif-liste">
+            <li><span>{% tr "8 heures" "8 hours" %}</span><span class="prix">25&nbsp;€</span></li>
+            <li><span>{% tr "16 heures" "16 hours" %}</span><span class="prix">50&nbsp;€</span></li>
+          </ul>
         </div>
       </div>
     </div>
