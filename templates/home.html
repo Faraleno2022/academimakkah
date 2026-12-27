@@ -358,7 +358,7 @@
       </p>
       <span class="mk-pastille"><i class="fas fa-globe" aria-hidden="true"></i>{% tr "En ligne" "Online" %} · <i class="fas fa-mosque" aria-hidden="true"></i>{% tr "En présentiel" "In person" %}</span>
       <div class="mk-actions" aria-label="{% tr 'Actions principales' 'Main actions' %}">
-        <a href="#contact" class="btn btn-mk btn-lg">
+        <a href="{% if langue == 'en' %}{% url 'inscription_en' %}{% else %}{% url 'inscription' %}{% endif %}" class="btn btn-mk btn-lg">
           <i class="fas fa-pen-to-square" aria-hidden="true"></i>{% tr "S'inscrire" "Enrol" %}
         </a>
         <a href="#matieres" class="btn btn-mk-contour btn-lg">
@@ -618,6 +618,9 @@
         <p class="mk-eyebrow">{% tr "Inscriptions et contact" "Enrolment and contact" %}</p>
         <h2 class="mk-titre">{% tr "Rejoignez l'Académie Makkah" "Join Académie Makkah" %}</h2>
         <div class="mk-filet"></div>
+        <a href="{% if langue == 'en' %}{% url 'inscription_en' %}{% else %}{% url 'inscription' %}{% endif %}" class="btn btn-light btn-lg mb-4">
+          <i class="fas fa-id-badge me-2" aria-hidden="true"></i>{% tr "S'inscrire et recevoir son badge" "Enrol and get your badge" %}
+        </a>
         <div class="mk-contact-ligne">
           <i class="fas fa-phone" aria-hidden="true"></i>
           <a href="tel:+224627650170">+224 627 65 01 70</a>

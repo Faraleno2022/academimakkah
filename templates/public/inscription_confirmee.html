@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load langue_site %}
+{% block title %}{% tr "Inscription confirmée - Académie Makkah" "Enrolment confirmed - Académie Makkah" %}{% endblock %}
+{% block meta_robots %}noindex,nofollow{% endblock %}
+{% block extra_css %}{% include 'public/_inscription_style.html' %}{% endblock %}
+{% block breadcrumb %}{% endblock %}
+{% block page_header %}{% endblock %}
+{% block content %}
+<div class="ins text-center">
+  <div class="ins-carte">
+    <i class="fas fa-circle-check fa-3x mb-3" style="color:#1C7A4F" aria-hidden="true"></i>
+    <h1>{% tr "Inscription confirmée" "Enrolment confirmed" %}</h1>
+    <p class="ins-intro mb-1">{{ inscription.nom_complet }}</p>
+    <p class="fs-5">{% tr "Numéro" "Number" %} : <strong>{{ inscription.numero }}</strong></p>
+    <a class="btn btn-mk btn-lg my-2" href="{% url 'inscription_badge' inscription.token %}"><i class="fas fa-download" aria-hidden="true"></i>{% tr "Télécharger le badge (PDF)" "Download the badge (PDF)" %}</a>
+    {% if inscription.badge_envoye_le %}
+    <p class="mt-3 mb-0">{% tr "Le badge a aussi été envoyé à" "The badge was also sent to" %} <strong>{{ inscription.email }}</strong>.</p>
+    {% elif inscription.email %}
+    <p class="mt-3 mb-0">{% tr "Le badge n'a pas pu être envoyé par e-mail : téléchargez-le ici." "The badge could not be sent by email: download it here." %}</p>
+    {% endif %}
+    <p class="text-muted small mt-3 mb-0">{% tr "Gardez l'adresse de cette page pour télécharger à nouveau votre badge. Elle est personnelle : ne la partagez pas." "Keep this page's address to download your badge again. It is personal: do not share it." %}</p>
+  </div>
+  <a class="btn btn-mk-contour" href="{% if langue == 'en' %}{{ url_langue_en }}{% else %}{{ url_langue_fr }}{% endif %}">{% tr "Inscrire une autre personne" "Enrol someone else" %}</a>
+</div>
+{% endblock %}

@@ -149,6 +149,7 @@ class LicenceMiddleware:
     EXEMPT_PREFIXES = (
         '/static/', '/media/', '/favicon', '/utilisateurs/login/',
         '/activer/', '/admin/', '/api/v1/license/', '/api/v1/sync/', '/rapport-scolaire/', '/collecte-eleves/',
+        '/inscription/', '/en/inscription/',
     )
     EXEMPT_EXACT = {
         '/',

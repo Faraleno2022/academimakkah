@@ -27,6 +27,7 @@ from . import sauvegarde_views
 from synchronisation import views_poste as sync_poste_views
 from utilisateurs.license_api import activate_license, verify_license
 from eleves.views_collecte import collecte_publique
+from eleves.views_inscription import inscription, inscription_badge, inscription_confirmee
 from notes.rapport_scolaire import (
     rapport_scolaire_classes_ajax,
     rapport_scolaire_detail,
@@ -106,6 +107,11 @@ urlpatterns = [
     # Accueil public bilingue : « / » en français, « /en/ » en anglais (voir eleves/templatetags/langue_site.py).
     path('', TemplateView.as_view(template_name='home.html', extra_context={'langue': 'fr'}), name='home'),
     path('en/', TemplateView.as_view(template_name='home.html', extra_context={'langue': 'en'}), name='home_en'),
+    # Inscription publique des apprenants, avec badge PDF
+    path('inscription/', inscription, name='inscription'),
+    path('en/inscription/', inscription, {'langue': 'en'}, name='inscription_en'),
+    path('inscription/<uuid:token>/', inscription_confirmee, name='inscription_confirmee'),
+    path('inscription/<uuid:token>/badge.pdf', inscription_badge, name='inscription_badge'),
     path('index/', TemplateView.as_view(template_name='home.html', extra_context={'langue': 'fr'}), name='index'),
     path('robots.txt', robots_txt, name='robots_txt'),
     path('sitemap.xml', sitemap_xml, name='sitemap_xml'),
