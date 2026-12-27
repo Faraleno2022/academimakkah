@@ -46,7 +46,7 @@ class InscriptionTests(TestCase):
     def donnees(self, **autres):
         return {
             'token': str(uuid.uuid4()), 'public': 'ENFANT', 'sexe': 'F', 'prenom': 'Aïssatou', 'nom': 'Barry',
-            'date_naissance': '2016-05-02', 'photo': photo(), 'modalite': 'EN_LIGNE', 'formule': 'ENFANT-8',
+            'date_naissance': '2016-05-02', 'photo': photo(), 'modalite': 'EN_LIGNE',
             'matieres': ['CORAN', 'ARABE'],
             'prenom_responsable': 'Mariama', 'nom_responsable': 'Diallo', 'telephone': '627 00 00 00',
             'email': 'parent@example.com', **autres,
@@ -110,21 +110,21 @@ class InscriptionTests(TestCase):
         self.assertEqual(InscriptionEnLigne.objects.count(), 2)
 
     def test_regles_selon_le_public(self):
-        femme = self.inscrire(public='FEMME', formule='FEMME-16', matieres=['CORAN', 'TARBIYA'],
+        femme = self.inscrire(public='FEMME', matieres=['CORAN', 'TARBIYA', 'FIQH'],
                               prenom_responsable='', nom_responsable='')
         self.assertEqual((femme.sexe, femme.heures), ('F', 16))
-        reponse = self.client.post(self.url, self.donnees(sexe='', nom_responsable='', formule='FEMME-8'))
-        self.assertEqual(set(reponse.context['form'].errors), {'sexe', 'nom_responsable', 'formule'})
-        reponse = self.client.post(self.url, self.donnees(public='FEMME', formule='FEMME-8', sexe='M', matieres=['CORAN']))
+        reponse = self.client.post(self.url, self.donnees(sexe='', nom_responsable=''))
+        self.assertEqual(set(reponse.context['form'].errors), {'sexe', 'nom_responsable'})
+        reponse = self.client.post(self.url, self.donnees(public='FEMME', sexe='M', matieres=['CORAN']))
         self.assertEqual(set(reponse.context['form'].errors), {'sexe'})
 
     def test_choix_des_cours_et_des_heures(self):
-        objet = self.inscrire(formule='ENFANT-12')
-        self.assertEqual((objet.heures, objet.cours_choisis), (12, 'Coran, Langue arabe'))
-        self.assertContains(self.client.get(reverse('inscription_confirmee', args=[objet.token])), 'Coran, Langue arabe · 12 heures')
+        objet = self.inscrire()
+        self.assertEqual((objet.heures, objet.cours_choisis), (8, 'Coran, Langue arabe'))
+        self.assertContains(self.client.get(reverse('inscription_confirmee', args=[objet.token])), 'Coran, Langue arabe · 8 heures · <strong>20 €</strong>')
         badge = self.client.get(reverse('inscription_badge', args=[objet.token]))
         self.assertIn('Coran, Langue arabe', PdfReader(io.BytesIO(badge.content)).pages[0].extract_text())
-        self.assertIn('12 heures : Coran, Langue arabe', objet.eleve.historique.get().description)
+        self.assertIn('En ligne · 8 heures · Coran, Langue arabe · 20 €.', objet.eleve.historique.get().description)
         liste = self.connecter(self.ecole).get(reverse('eleves:liste_inscriptions') + '?statut=toutes')
         self.assertContains(liste, 'Coran, Langue arabe')
         for matieres in ([], ['TARBIYA'], ['AUTRE']):
@@ -133,6 +133,22 @@ class InscriptionTests(TestCase):
         # Inscriptions antérieures, sans cours enregistrés
         InscriptionEnLigne.objects.update(matieres='')
         self.assertEqual(self.client.get(reverse('inscription_badge', args=[objet.token])).status_code, 200)
+
+    def test_heures_et_prix_automatiques(self):
+        calcul = InscriptionEnLigne.calculer_formule
+        self.assertEqual([calcul('ENFANT', 'EN_LIGNE', n)[:2] for n in range(1, 6)],
+                         [(4, 10), (8, 20), (12, 30), (16, 40), (20, 50)])
+        for mode in ('EN_LIGNE', 'PRESENTIEL'):
+            self.assertEqual([calcul('FEMME', mode, n) for n in range(1, 5)],
+                             [(8, 100000, 'GNF')] * 2 + [(16, 200000, 'GNF')] * 2)
+        objet = self.inscrire(modalite='PRESENTIEL', matieres=['CORAN', 'SIRA', 'HADITH', 'ARABE', 'FIQH'])
+        self.assertEqual((objet.heures, objet.tarif), (None, '200 000 GNF'))
+        page = self.client.get(reverse('inscription_confirmee', args=[objet.token]))
+        self.assertContains(page, '200 000 GNF')
+        self.assertNotContains(page, 'None')
+        badge = self.client.get(reverse('inscription_badge', args=[objet.token]))
+        self.assertNotIn('None', PdfReader(io.BytesIO(badge.content)).pages[0].extract_text())
+        self.assertContains(self.client.get(reverse('inscription_en')), '5 courses \\u00b7 20 hours')
 
     def test_champ_sexe_pour_tous(self):
         self.assertContains(self.client.get(self.url), 'Sexe *')
@@ -186,7 +202,7 @@ class InscriptionTests(TestCase):
 
     def test_inscription_apparait_dans_la_liste_des_eleves(self):
         self.inscrire()
-        self.inscrire(public='FEMME', formule='FEMME-8', matieres=['FIQH'], prenom='Kadiatou', nom='Sow')
+        self.inscrire(public='FEMME', matieres=['FIQH'], prenom='Kadiatou', nom='Sow')
         enfant, femme = Eleve.objects.get(prenom='AÏSSATOU'), Eleve.objects.get(prenom='KADIATOU')
         self.assertEqual((enfant.classe.nom, femme.classe.nom), ('INSCRIPTIONS ENFANTS', 'INSCRIPTIONS FEMMES'))
         self.assertEqual((enfant.matricule, femme.matricule), ('ENF-001', 'FEM-001'))

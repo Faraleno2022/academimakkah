@@ -14,7 +14,7 @@
     <tbody>{% for i in page_obj %}<tr>
       <td><img src="{% url 'eleves:photo_inscription' i.pk %}" alt="" width="56" height="70" loading="lazy" style="object-fit:cover" class="rounded border"></td>
       <td><strong>{{ i.nom_complet }}</strong><br><small>{{ i.numero }} · {{ i.cree_le|date:"d/m/Y H:i" }}<br>{{ i.get_sexe_display }}{% if i.date_naissance %} · {{ i.date_naissance|date:"d/m/Y" }}{% endif %}</small></td>
-      <td>{{ i.get_public_display }}<br><small>{{ i.get_modalite_display }} · {{ i.heures }} heures{% if i.matieres %}<br>{{ i.cours_choisis }}{% endif %}</small></td>
+      <td>{{ i.get_public_display }}<br><small>{{ i.get_modalite_display }}{% if i.heures %} · {{ i.heures }} heures{% endif %}{% if i.montant %} · {{ i.tarif }}{% endif %}{% if i.matieres %}<br>{{ i.cours_choisis }}{% endif %}</small></td>
       <td><small>{% if i.nom_responsable %}{{ i.prenom_responsable }} {{ i.nom_responsable }}<br>{% endif %}<a href="tel:{{ i.telephone }}">{{ i.telephone }}</a>{% if i.email %}<br><a href="mailto:{{ i.email }}">{{ i.email }}</a><br>{% if i.badge_envoye_le %}Badge envoyé{% else %}Badge non envoyé{% endif %}{% endif %}</small></td>
       <td>{% if i.eleve %}<a href="{% url 'eleves:detail_eleve' i.eleve_id %}">{{ i.eleve.matricule }}</a><br><small>{{ i.eleve.classe.nom }}</small>{% else %}
         <form method="post" action="{% url 'eleves:affecter_inscription' i.pk %}">{% csrf_token %}

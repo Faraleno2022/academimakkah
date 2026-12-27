@@ -12,7 +12,7 @@
     <h1>{% tr "Inscription confirmée" "Enrolment confirmed" %}</h1>
     <p class="ins-intro mb-1">{{ inscription.nom_complet }}</p>
     <p class="fs-5">{% tr "Numéro" "Number" %} : <strong>{{ inscription.numero }}</strong></p>
-    {% if inscription.matieres %}<p>{{ inscription.cours_choisis_langue }} · {{ inscription.heures }} {% tr "heures" "hours" %}</p>{% endif %}
+    {% if inscription.matieres %}<p>{{ inscription.cours_choisis_langue }}{% if inscription.heures %} · {{ inscription.heures }} {% tr "heures" "hours" %}{% endif %}{% if inscription.montant %} · <strong>{{ inscription.tarif_langue }}</strong>{% endif %}</p>{% endif %}
     <a class="btn btn-mk btn-lg my-2" href="{% url 'inscription_badge' inscription.token %}"><i class="fas fa-download" aria-hidden="true"></i>{% tr "Télécharger le badge (PDF)" "Download the badge (PDF)" %}</a>
     {% if inscription.badge_envoye_le %}
     <p class="mt-3 mb-0">{% tr "Le badge a aussi été envoyé à" "The badge was also sent to" %} <strong>{{ inscription.email }}</strong>.</p>
