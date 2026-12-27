@@ -57,12 +57,12 @@
       <h2>{% tr "Les cours" "The courses" %}</h2>
       <div class="row g-3">
         <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.modalite %}</div>
-        <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.formule %}</div>
         <div class="col-12">
           <fieldset class="ins-choix" id="matieres"><legend class="form-label fs-6 w-100">{{ form.matieres.label }} *</legend>
             {% for option in form.matieres %}<label for="{{ option.id_for_label }}">{{ option.tag }}{{ option.choice_label }}</label>{% endfor %}
           </fieldset>{{ form.matieres.errors }}
         </div>
+        <div class="col-12 ins-js"><p class="ins-formule" id="formule" role="status"></p></div>
       </div>
     </section>
 
@@ -84,6 +84,7 @@
 {% endblock %}
 {% block extra_js %}
 {{ programmes|json_script:"programmes" }}
+{{ formules|json_script:"formules" }}
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -92,6 +93,7 @@
   const textes = {
     illisible: "{% tr "Cette image ne peut pas être lue. Choisissez une photo JPEG ou PNG." "This image cannot be read. Choose a JPEG or PNG photo." %}",
     camera: "{% tr "Caméra indisponible ou refusée. Autorisez-la dans le navigateur, ou joignez une photo." "Camera unavailable or blocked. Allow it in your browser, or attach a photo." %}",
+    formule: "{% tr "Les heures et le prix se calculent selon les cours choisis." "Hours and price are worked out from the chosen courses." %}",
     cours: "{% tr "Choisissez au moins un cours." "Choose at least one course." %}",
     attente: "{% tr "Envoi en cours…" "Sending…" %}"
   };
@@ -159,15 +161,21 @@
   });
   window.addEventListener('pagehide', arreter);
 
-  // Champs et formules selon le public choisi.
-  const publicChoisi = $('id_public'), formule = $('id_formule');
+  // Champs, cours et prix selon le public choisi.
+  const publicChoisi = $('id_public'), modalite = $('id_modalite');
+  const formules = JSON.parse($('formules').textContent);
   const programmes = JSON.parse($('programmes').textContent);
   const cours = [...$('matieres').querySelectorAll('input')];
   function verifierCours() {
-    cours[0].setCustomValidity(cours.some(c => c.checked) ? '' : textes.cours);
+    const nombre = cours.filter(c => c.checked).length;
+    cours[0].setCustomValidity(nombre ? '' : textes.cours);
+    const trouvee = formules[`${publicChoisi.value}-${modalite.value}-${nombre}`];
+    const resultat = document.createElement(trouvee ? 'strong' : 'span');
+    resultat.textContent = trouvee || textes.formule;
+    $('formule').replaceChildren(resultat);
   }
   cours.forEach(c => c.addEventListener('change', verifierCours));
-  const groupes = [...formule.querySelectorAll('optgroup')];
+  modalite.addEventListener('change', verifierCours);
   function adapter() {
     const valeur = publicChoisi.value;
     document.querySelectorAll('[data-enfant]').forEach(bloc => {
@@ -180,10 +188,6 @@
       if (!propose) c.checked = false;
     });
     verifierCours();
-    const choix = formule.value;
-    groupes.forEach(groupe => groupe.remove());
-    groupes.filter(g => !valeur || g.querySelector('option').value.startsWith(valeur + '-')).forEach(g => formule.append(g));
-    formule.value = [...formule.options].some(o => o.value === choix) ? choix : '';
   }
   publicChoisi.addEventListener('change', adapter); adapter();
 

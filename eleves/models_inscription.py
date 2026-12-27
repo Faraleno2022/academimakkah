@@ -25,8 +25,6 @@ class InscriptionEnLigne(models.Model):
         EN_LIGNE = 'EN_LIGNE', 'En ligne'
         PRESENTIEL = 'PRESENTIEL', 'En présentiel'
 
-    # Volumes proposés sur la page d'accueil, par public.
-    HEURES = {'ENFANT': (4, 8, 12, 16, 20), 'FEMME': (8, 16)}
     # Cours au choix (français, anglais) et programme de chaque public.
     MATIERES = {
         'CORAN': ('Coran', 'Quran'), 'SIRA': ('Sîra', 'Seerah'), 'HADITH': ('Hadith', 'Hadith'),
@@ -37,6 +35,26 @@ class InscriptionEnLigne(models.Model):
         'ENFANT': ('CORAN', 'SIRA', 'HADITH', 'ARABE', 'FIQH'),
         'FEMME': ('CORAN', 'TARBIYA', 'FIQH', 'SIRA'),
     }
+
+    @staticmethod
+    def calculer_formule(public, modalite, nombre):
+        """(heures, montant, devise) pour un nombre de cours, selon les tarifs de l'accueil.
+
+        Un cours vaut 4 heures. Enfants en présentiel : forfait, sans volume d'heures.
+        Femmes : formules de 8 ou 16 heures seulement, arrondies à la formule supérieure.
+        """
+        if public == 'FEMME':
+            return (8, 100_000, 'GNF') if nombre <= 2 else (16, 200_000, 'GNF')
+        if modalite == 'PRESENTIEL':
+            return None, 200_000, 'GNF'
+        return 4 * nombre, 10 * nombre, 'EUR'
+
+    @staticmethod
+    def ecrire_tarif(montant, devise, anglais=False):
+        if montant is None:
+            return ''
+        nombre = f'{montant:,}' if anglais else f'{montant:,}'.replace(',', ' ')
+        return f"{nombre} {'€' if devise == 'EUR' else devise}"
 
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     ecole = models.ForeignKey(
@@ -51,7 +69,10 @@ class InscriptionEnLigne(models.Model):
     date_naissance = models.DateField(null=True, blank=True)
     photo = models.ImageField(upload_to=chemin_photo)
     modalite = models.CharField(max_length=10, choices=Modalite.choices)
-    heures = models.PositiveSmallIntegerField()
+    heures = models.PositiveSmallIntegerField(null=True, blank=True)  # vide : forfait
+    # Tarif au moment de l'inscription ; vide pour les premières inscriptions.
+    montant = models.PositiveIntegerField(null=True, blank=True)
+    devise = models.CharField(max_length=3, blank=True)
     # Codes de MATIERES séparés par des virgules ; vide pour les premières inscriptions.
     matieres = models.CharField(max_length=60, blank=True)
     prenom_responsable = models.CharField(max_length=100, blank=True)
@@ -88,6 +109,14 @@ class InscriptionEnLigne(models.Model):
     def cours_choisis_langue(self):
         """Dans la langue choisie par l'apprenant(e), pour le badge et la confirmation."""
         return self._libelles_matieres(self.langue == 'en')
+
+    @property
+    def tarif(self):
+        return self.ecrire_tarif(self.montant, self.devise)
+
+    @property
+    def tarif_langue(self):
+        return self.ecrire_tarif(self.montant, self.devise, self.langue == 'en')
 
     @property
     def numero(self):

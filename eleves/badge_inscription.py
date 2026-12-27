@@ -86,7 +86,9 @@ def generer_badge(inscription):
     modalite = {
         'EN_LIGNE': t('En ligne', 'Online'), 'PRESENTIEL': t('En présentiel', 'In person'),
     }[inscription.modalite]
-    details = f"{public} · {modalite} · {inscription.heures} {t('heures', 'hours')}"
+    details = f"{public} · {modalite}"
+    if inscription.heures:
+        details += f" · {inscription.heures} {t('heures', 'hours')}"
     _centrer(c, details, HAUTEUR - (80 if inscription.matieres else 82) * mm, 'Helvetica', 8, 6, TEXTE)
     if inscription.matieres:
         _centrer(c, inscription.cours_choisis_langue, HAUTEUR - 83.3 * mm, 'Helvetica', 7.5, 5, TEXTE)

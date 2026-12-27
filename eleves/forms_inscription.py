@@ -53,7 +53,6 @@ class InscriptionForm(forms.ModelForm):
     # Champ piège : invisible, seuls les robots le remplissent.
     site_web = forms.CharField(required=False, widget=forms.TextInput(
         attrs={'tabindex': '-1', 'autocomplete': 'off'}))
-    formule = forms.ChoiceField()
     matieres = forms.MultipleChoiceField(widget=forms.CheckboxSelectMultiple)
 
     class Meta:
@@ -84,7 +83,6 @@ class InscriptionForm(forms.ModelForm):
             'photo': t('Photo', 'Photo'),
             'modalite': t('Mode de cours', 'Course format'),
             'matieres': t('Cours choisis (un ou plusieurs)', 'Chosen courses (one or more)'),
-            'formule': t("Nombre d'heures", 'Number of hours'),
             'prenom_responsable': t('Prénom du parent', "Parent's first name"),
             'nom_responsable': t('Nom du parent', "Parent's last name"),
             'telephone': t('Téléphone / WhatsApp', 'Phone / WhatsApp'),
@@ -98,10 +96,6 @@ class InscriptionForm(forms.ModelForm):
         self.fields['sexe'].choices = vide + [('F', t('Féminin', 'Female')), ('M', t('Masculin', 'Male'))]
         self.fields['modalite'].choices = vide + [
             ('EN_LIGNE', t('En ligne', 'Online')), ('PRESENTIEL', t('En présentiel', 'In person'))]
-        self.fields['formule'].choices = vide + [
-            (titre, [(f'{public}-{h}', t(f'{h} heures', f'{h} hours')) for h in InscriptionEnLigne.HEURES[public]])
-            for public, titre in (('ENFANT', t('Enfants', 'Children')), ('FEMME', t('Femmes', 'Women')))
-        ]
         self.fields['matieres'].choices = [
             (code, t(*libelles)) for code, libelles in InscriptionEnLigne.MATIERES.items()]
         self.fields['matieres'].error_messages['required'] = t(
@@ -111,6 +105,20 @@ class InscriptionForm(forms.ModelForm):
         for nom, champ in self.fields.items():
             if self.is_bound and nom in self.errors:
                 champ.widget.attrs['class'] = champ.widget.attrs.get('class', '') + ' is-invalid'
+
+    def formules(self):
+        """Heures et tarif par public, mode et nombre de cours, pour l'affichage immédiat."""
+        resultat = {}
+        for public, programme in InscriptionEnLigne.PROGRAMMES.items():
+            for modalite in InscriptionEnLigne.Modalite.values:
+                for nombre in range(1, len(programme) + 1):
+                    heures, montant, devise = InscriptionEnLigne.calculer_formule(public, modalite, nombre)
+                    resultat[f'{public}-{modalite}-{nombre}'] = ' · '.join(filter(None, [
+                        self.texte(f'{nombre} cours', f"{nombre} course{'s' if nombre > 1 else ''}"),
+                        heures and self.texte(f'{heures} heures', f'{heures} hours'),
+                        InscriptionEnLigne.ecrire_tarif(montant, devise, self.langue == 'en'),
+                    ]))
+        return resultat
 
     def texte(self, fr, en):
         return en if self.langue == 'en' else fr
@@ -181,9 +189,6 @@ class InscriptionForm(forms.ModelForm):
             if donnees.get('sexe') == 'M':
                 self.add_error('sexe', self.texte(
                     'Les cours pour adultes sont réservés aux femmes.', 'Adult courses are for women only.'))
-        if public and donnees.get('formule') and not donnees['formule'].startswith(public + '-'):
-            self.add_error('formule', self.texte(
-                "Cette formule n'est pas proposée pour ce public.", 'This package is not available for this audience.'))
         matieres = donnees.get('matieres')
         if public and matieres and not set(matieres) <= set(InscriptionEnLigne.PROGRAMMES[public]):
             self.add_error('matieres', self.texte(
@@ -194,8 +199,11 @@ class InscriptionForm(forms.ModelForm):
     def save(self, ecole=None):
         inscription = super().save(commit=False)
         inscription.token = self.cleaned_data['token']
-        inscription.heures = int(self.cleaned_data['formule'].split('-')[1])
-        inscription.matieres = ','.join(self.cleaned_data['matieres'])
+        matieres = self.cleaned_data['matieres']
+        inscription.matieres = ','.join(matieres)
+        # Heures et prix calculés ici : ceux affichés par le navigateur ne font pas foi.
+        inscription.heures, inscription.montant, inscription.devise = InscriptionEnLigne.calculer_formule(
+            inscription.public, inscription.modalite, len(matieres))
         inscription.langue = self.langue
         inscription.ecole = ecole
         inscription.save()
