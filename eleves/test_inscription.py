@@ -109,10 +109,17 @@ class InscriptionTests(TestCase):
         self.assertEqual(InscriptionEnLigne.objects.count(), 2)
 
     def test_regles_selon_le_public(self):
-        femme = self.inscrire(public='FEMME', formule='FEMME-16', sexe='', prenom_responsable='', nom_responsable='')
+        femme = self.inscrire(public='FEMME', formule='FEMME-16', prenom_responsable='', nom_responsable='')
         self.assertEqual((femme.sexe, femme.heures), ('F', 16))
         reponse = self.client.post(self.url, self.donnees(sexe='', nom_responsable='', formule='FEMME-8'))
         self.assertEqual(set(reponse.context['form'].errors), {'sexe', 'nom_responsable', 'formule'})
+        reponse = self.client.post(self.url, self.donnees(public='FEMME', formule='FEMME-8', sexe='M'))
+        self.assertEqual(set(reponse.context['form'].errors), {'sexe'})
+
+    def test_champ_sexe_pour_tous(self):
+        self.assertContains(self.client.get(self.url), 'Sexe *')
+        self.assertContains(self.client.get(reverse('inscription_en')), 'Sex *')
+        self.assertNotContains(self.client.get(self.url), "enfant est")
 
     def test_noms_illisibles_sur_le_badge_refuses(self):
         self.assertContains(self.client.post(self.url, self.donnees(prenom='عائشة')), 'lettres latines', status_code=400)

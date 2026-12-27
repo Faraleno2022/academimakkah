@@ -22,7 +22,7 @@
       <h2>{% tr "L'apprenant(e)" "The learner" %}</h2>
       <div class="row g-3">
         <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.public %}</div>
-        <div class="col-sm-6" data-enfant>{% include 'public/_champ_inscription.html' with champ=form.sexe oblige=1 %}</div>
+        <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.sexe %}</div>
         <div class="w-100 m-0"></div>
         <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.prenom %}</div>
         <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.nom %}</div>

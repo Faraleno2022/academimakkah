@@ -78,7 +78,7 @@ class InscriptionForm(forms.ModelForm):
             'public': t("L'inscription concerne", 'Who is enrolling?'),
             'prenom': t("Prénom de l'apprenant(e)", "Learner's first name"),
             'nom': t("Nom de l'apprenant(e)", "Learner's last name"),
-            'sexe': t("L'enfant est", 'The child is'),
+            'sexe': t('Sexe', 'Sex'),
             'date_naissance': t('Date de naissance', 'Date of birth'),
             'photo': t('Photo', 'Photo'),
             'modalite': t('Cours suivis', 'Course format'),
@@ -93,8 +93,7 @@ class InscriptionForm(forms.ModelForm):
         vide = [('', t('Choisir…', 'Select…'))]
         self.fields['public'].choices = vide + [
             ('ENFANT', t('Un enfant', 'A child')), ('FEMME', t('Une femme', 'A woman'))]
-        self.fields['sexe'].choices = vide + [('F', t('Une fille', 'A girl')), ('M', t('Un garçon', 'A boy'))]
-        self.fields['sexe'].required = False
+        self.fields['sexe'].choices = vide + [('F', t('Féminin', 'Female')), ('M', t('Masculin', 'Male'))]
         self.fields['modalite'].choices = vide + [
             ('EN_LIGNE', t('En ligne', 'Online')), ('PRESENTIEL', t('En présentiel', 'In person'))]
         self.fields['formule'].choices = vide + [
@@ -167,11 +166,14 @@ class InscriptionForm(forms.ModelForm):
         obligatoire = self.texte('Ce champ est obligatoire.', 'This field is required.')
         public = donnees.get('public')
         if public == 'ENFANT':
-            for champ in ('sexe', 'prenom_responsable', 'nom_responsable'):
+            for champ in ('prenom_responsable', 'nom_responsable'):
                 if champ not in self.errors and not donnees.get(champ):
                     self.add_error(champ, obligatoire)
         elif public == 'FEMME':
-            donnees.update(sexe='F', prenom_responsable='', nom_responsable='')
+            donnees.update(prenom_responsable='', nom_responsable='')
+            if donnees.get('sexe') == 'M':
+                self.add_error('sexe', self.texte(
+                    'Les cours pour adultes sont réservés aux femmes.', 'Adult courses are for women only.'))
         if public and donnees.get('formule') and not donnees['formule'].startswith(public + '-'):
             self.add_error('formule', self.texte(
                 "Cette formule n'est pas proposée pour ce public.", 'This package is not available for this audience.'))
