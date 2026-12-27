@@ -1,4 +1,5 @@
 """Inscription publique avec badge PDF, et suivi des inscriptions par l'académie."""
+import logging
 import uuid
 from datetime import timedelta
 
@@ -21,14 +22,20 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from utilisateurs.utils import filter_by_user_school
 from .badge_inscription import envoyer_badge, generer_badge, nom_fichier
 from .forms_inscription import AffecterInscriptionForm, InscriptionForm
+from .import_eleves import _annee_scolaire_courante
 from .models import Classe, Ecole, Eleve, HistoriqueEleve, Responsable
 from .models_inscription import InscriptionEnLigne
 from .services_collecte import cle_nom
 from .suivi_listes import classes_visibles
 from .views_collecte import gestion_requise
 
+logger = logging.getLogger(__name__)
+
 ENVOIS_PAR_HEURE_ET_IP = 30
 ENVOIS_PAR_HEURE = 300
+# Classe d'accueil par public : code matricule (repère stable si l'académie la
+# renomme) et nom initial.
+CLASSES_ACCUEIL = {'ENFANT': ('ENF', 'INSCRIPTIONS ENFANTS'), 'FEMME': ('FEM', 'INSCRIPTIONS FEMMES')}
 
 
 def ecole_du_site():
@@ -93,6 +100,7 @@ def inscription(request, langue='fr'):
                     except IntegrityError:  # même formulaire reçu au même instant
                         nouvelle = get_object_or_404(InscriptionEnLigne, token=form.cleaned_data['token'])
                     else:
+                        creer_eleve_automatique(nouvelle)
                         envoyer_badge(nouvelle, request.build_absolute_uri(
                             reverse('inscription_badge', args=[nouvelle.token])))
                     return redirect('inscription_confirmee', token=nouvelle.token)
@@ -191,6 +199,47 @@ def affecter_inscription(request, pk):
         else:
             messages.info(request, 'Cette inscription a déjà un dossier élève.')
     return redirect('eleves:liste_inscriptions')
+
+
+def classe_accueil(ecole, public):
+    """Classe d'accueil de l'année la plus récente (celle qu'affiche la liste des élèves)."""
+    code, nom = CLASSES_ACCUEIL[public]
+    annee = (
+        Classe.objects.filter(ecole=ecole).order_by('-annee_scolaire')
+        .values_list('annee_scolaire', flat=True).first()
+    ) or _annee_scolaire_courante()
+    classe = Classe.objects.filter(ecole=ecole, annee_scolaire=annee, code_matricule=code).order_by('pk').first()
+    return classe or Classe.objects.get_or_create(
+        ecole=ecole, nom=nom, annee_scolaire=annee,
+        defaults={'niveau': 'PRIMAIRE_1', 'code_matricule': code, 'capacite_max': 500},
+    )[0]
+
+
+def deja_eleve(objet, classe):
+    """Même personne déjà dans l'école cette année : même nom, sans date de naissance différente."""
+    return any(
+        cle_nom(e.nom) == cle_nom(objet.nom) and cle_nom(e.prenom) == cle_nom(objet.prenom)
+        and (not e.date_naissance or not objet.date_naissance or e.date_naissance == objet.date_naissance)
+        for e in Eleve.objects.filter(
+            classe__ecole=classe.ecole, classe__annee_scolaire=classe.annee_scolaire,
+        ).only('nom', 'prenom', 'date_naissance')
+    )
+
+
+def creer_eleve_automatique(objet):
+    """Fait apparaître l'inscription dans la liste des élèves, verrouillée jusqu'au
+    premier paiement. En cas de doublon ou d'erreur, elle reste « Sans dossier »
+    dans le suivi des inscriptions, sans jamais bloquer l'apprenant(e)."""
+    if not objet.ecole_id:
+        logger.warning('Inscription %s sans école : dossier élève à créer à la main', objet.numero)
+        return
+    try:
+        with transaction.atomic():
+            classe = classe_accueil(objet.ecole, objet.public)
+            if not deja_eleve(objet, classe):
+                creer_eleve(objet.pk, None, classe, verrouiller=True, confirmer_homonyme=True)
+    except Exception:
+        logger.exception("Dossier élève de l'inscription %s non créé", objet.numero)
 
 
 @transaction.atomic

@@ -158,7 +158,7 @@ class InscriptionTests(TestCase):
 
     def test_suivi_reserve_a_l_ecole(self):
         objet = self.inscrire()
-        liste = reverse('eleves:liste_inscriptions')
+        liste = reverse('eleves:liste_inscriptions') + '?statut=toutes'
         self.assertEqual(self.client.get(liste).status_code, 302)
         self.assertNotContains(self.connecter(self.autre).get(liste), objet.numero)
         client = self.connecter(self.ecole)
@@ -166,6 +166,33 @@ class InscriptionTests(TestCase):
         self.assertEqual(client.get(reverse('eleves:photo_inscription', args=[objet.pk]))['Content-Type'], 'image/jpeg')
         self.assertEqual(client.get(reverse('eleves:badge_inscription', args=[objet.pk])).status_code, 200)
 
+    def test_inscription_apparait_dans_la_liste_des_eleves(self):
+        self.inscrire()
+        self.inscrire(public='FEMME', formule='FEMME-8', prenom='Kadiatou', nom='Sow')
+        enfant, femme = Eleve.objects.get(prenom='AÏSSATOU'), Eleve.objects.get(prenom='KADIATOU')
+        self.assertEqual((enfant.classe.nom, femme.classe.nom), ('INSCRIPTIONS ENFANTS', 'INSCRIPTIONS FEMMES'))
+        self.assertEqual((enfant.matricule, femme.matricule), ('ENF-001', 'FEM-001'))
+        self.assertEqual((enfant.statut, enfant.classe.annee_scolaire), ('ATTENTE_PAIEMENT', '2026-2027'))
+        liste = self.connecter(self.ecole).get(reverse('eleves:liste_eleves'))
+        self.assertContains(liste, 'ENF-001')
+        self.assertContains(liste, 'FEM-001')
+        self.assertNotContains(self.connecter(self.autre).get(reverse('eleves:liste_eleves')), 'ENF-001')
+
+    def test_doublon_laisse_a_verifier(self):
+        self.inscrire()
+        self.assertIsNone(self.inscrire().eleve)
+        self.assertEqual(Eleve.objects.count(), 1)
+        # Homonyme né un autre jour : autre personne, classe renommée conservée.
+        Classe.objects.filter(code_matricule='ENF').update(nom='ACCUEIL')
+        self.assertEqual(self.inscrire(date_naissance='2014-01-01').eleve.classe.nom, 'ACCUEIL')
+
+    def test_echec_du_dossier_n_empeche_pas_l_inscription(self):
+        with patch('eleves.views_inscription.creer_eleve', side_effect=RuntimeError), self.assertLogs('eleves', 'ERROR'):
+            objet = self.inscrire()
+        self.assertIsNone(objet.eleve)
+        self.assertFalse(Classe.objects.filter(code_matricule='ENF').exists())
+
+    @patch('eleves.views_inscription.creer_eleve_automatique', new=lambda objet: None)
     def test_creation_du_dossier_puis_suppression(self):
         client = self.connecter(self.ecole)
         objet = self.inscrire()
