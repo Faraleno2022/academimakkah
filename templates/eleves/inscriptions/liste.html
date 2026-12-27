@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Inscriptions en ligne - {{ block.super }}{% endblock %}
+{% block page_actions %}<a href="{% url 'eleves:liste_eleves' %}" class="btn btn-outline-secondary">Retour aux élèves</a>{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Inscriptions en ligne</h1>
+<p class="text-muted">Inscriptions reçues du site, badge compris. Choisissez une classe pour créer le dossier élève.</p>
+<div class="btn-group mb-3">
+  <a class="btn btn-sm {% if statut_selectionne == 'nouvelles' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?statut=nouvelles">Sans dossier</a>
+  <a class="btn btn-sm {% if statut_selectionne == 'toutes' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?statut=toutes">Toutes</a>
+</div>
+<div class="card"><div class="card-body">
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Photo</th><th>Apprenant(e)</th><th>Cours</th><th>Contact</th><th>Dossier élève</th><th></th></tr></thead>
+    <tbody>{% for i in page_obj %}<tr>
+      <td><img src="{% url 'eleves:photo_inscription' i.pk %}" alt="" width="56" height="70" loading="lazy" style="object-fit:cover" class="rounded border"></td>
+      <td><strong>{{ i.nom_complet }}</strong><br><small>{{ i.numero }} · {{ i.cree_le|date:"d/m/Y H:i" }}<br>{{ i.get_sexe_display }}{% if i.date_naissance %} · {{ i.date_naissance|date:"d/m/Y" }}{% endif %}</small></td>
+      <td>{{ i.get_public_display }}<br><small>{{ i.get_modalite_display }} · {{ i.heures }} heures</small></td>
+      <td><small>{% if i.nom_responsable %}{{ i.prenom_responsable }} {{ i.nom_responsable }}<br>{% endif %}<a href="tel:{{ i.telephone }}">{{ i.telephone }}</a>{% if i.email %}<br><a href="mailto:{{ i.email }}">{{ i.email }}</a><br>{% if i.badge_envoye_le %}Badge envoyé{% else %}Badge non envoyé{% endif %}{% endif %}</small></td>
+      <td>{% if i.eleve %}<a href="{% url 'eleves:detail_eleve' i.eleve_id %}">{{ i.eleve.matricule }}</a><br><small>{{ i.eleve.classe.nom }}</small>{% else %}
+        <form method="post" action="{% url 'eleves:affecter_inscription' i.pk %}">{% csrf_token %}
+          <div class="input-group input-group-sm"><select name="classe" class="form-select" required aria-label="Classe de {{ i.nom_complet }}"><option value="">Choisir une classe…</option>{% for c in classes %}<option value="{{ c.pk }}">{{ c.nom }} ({{ c.annee_scolaire }})</option>{% endfor %}</select><button class="btn btn-primary">Créer</button></div>
+          <label class="small me-2"><input type="checkbox" name="verrouiller" checked> Verrouiller jusqu'au 1<sup>er</sup> paiement</label>
+          <label class="small"><input type="checkbox" name="confirmer_homonyme"> Homonyme</label>
+        </form>{% endif %}</td>
+      <td class="text-nowrap"><a class="btn btn-outline-primary btn-sm" href="{% url 'eleves:badge_inscription' i.pk %}">Badge PDF</a>
+        <form method="post" class="d-inline" action="{% url 'eleves:supprimer_inscription' i.pk %}" onsubmit="return confirm('Supprimer définitivement cette inscription et sa photo ?')">{% csrf_token %}<button class="btn btn-outline-danger btn-sm" aria-label="Supprimer l'inscription {{ i.numero }}"><i class="fas fa-trash" aria-hidden="true"></i></button></form></td>
+    </tr>{% empty %}<tr><td colspan="6" class="text-muted text-center py-4">Aucune inscription à afficher.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include 'eleves/collecte/_pagination.html' %}
+</div></div>
+{% endblock %}

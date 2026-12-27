@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load langue_site %}
+{% block title %}{% tr "Inscription en ligne - Académie Makkah" "Online enrolment - Académie Makkah" %}{% endblock %}
+{% block meta_description %}{% tr "Inscrivez-vous aux cours de l'Académie Makkah et recevez votre badge en PDF." "Enrol in Académie Makkah courses and get your badge as a PDF." %}{% endblock %}
+{% block hreflang %}
+    <link rel="alternate" hreflang="fr" href="{{ request.scheme }}://{{ request.get_host }}{{ url_langue_fr }}">
+    <link rel="alternate" hreflang="en" href="{{ request.scheme }}://{{ request.get_host }}{{ url_langue_en }}">
+{% endblock %}
+{% block extra_css %}{% include 'public/_inscription_style.html' %}<script>document.documentElement.classList.add('js')</script>{% endblock %}
+{% block breadcrumb %}{% endblock %}
+{% block page_header %}{% endblock %}
+{% block content %}
+<div class="ins">
+  <h1>{% tr "Inscription" "Enrolment" %}</h1>
+  <p class="ins-intro">{% tr "Remplissez ce formulaire avec une photo : votre badge d'inscription est prêt tout de suite, en PDF." "Fill in this form with a photo: your enrolment badge is ready straight away, as a PDF." %}</p>
+  {% if erreur %}<div class="alert alert-danger" role="alert">{{ erreur }}</div>{% endif %}
+  {% if form.errors %}<div class="alert alert-danger" role="alert">{% tr "Corrigez les champs signalés, puis choisissez à nouveau la photo." "Correct the highlighted fields, then choose the photo again." %}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" id="inscription">{% csrf_token %}{{ form.token }}
+    <div class="ins-piege" aria-hidden="true"><label>Site web {{ form.site_web }}</label></div>
+
+    <section class="ins-carte">
+      <h2>{% tr "L'apprenant(e)" "The learner" %}</h2>
+      <div class="row g-3">
+        <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.public %}</div>
+        <div class="col-sm-6" data-enfant>{% include 'public/_champ_inscription.html' with champ=form.sexe oblige=1 %}</div>
+        <div class="w-100 m-0"></div>
+        <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.prenom %}</div>
+        <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.nom %}</div>
+        <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.date_naissance %}</div>
+      </div>
+    </section>
+
+    <section class="ins-carte">
+      <h2>{% tr "La photo du badge" "The badge photo" %}</h2>
+      <div class="ins-photo">
+        <div class="ins-cadre" id="cadre"><i class="fas fa-user fa-3x" aria-hidden="true"></i></div>
+        <div class="ins-boutons">
+          <button type="button" class="btn btn-mk ins-js" id="prendre"><i class="fas fa-camera" aria-hidden="true"></i>{% tr "Prendre une photo" "Take a photo" %}</button>
+          <button type="button" class="btn btn-mk-contour ins-js" id="joindre"><i class="fas fa-image" aria-hidden="true"></i>{% tr "Joindre une photo" "Attach a photo" %}</button>
+          <div class="ins-fichier"><label for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>{{ form.photo }}</div>
+          <small class="text-muted">{% tr "Visage de face, bien éclairé. Obligatoire." "Face to the camera, well lit. Required." %}</small>
+        </div>
+      </div>
+      <div class="ins-camera mt-3" id="camera" hidden>
+        <video id="video" autoplay playsinline muted></video>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="button" class="btn btn-mk" id="capturer"><i class="fas fa-circle" aria-hidden="true"></i>{% tr "Capturer" "Capture" %}</button>
+          <button type="button" class="btn btn-mk-contour" id="retourner"><i class="fas fa-rotate" aria-hidden="true"></i>{% tr "Changer de caméra" "Switch camera" %}</button>
+          <button type="button" class="btn btn-link" id="fermer">{% tr "Annuler" "Cancel" %}</button>
+        </div>
+      </div>
+      <p class="text-danger mt-2 mb-0" id="photo-message" role="status"></p>
+      {{ form.photo.errors }}
+    </section>
+
+    <section class="ins-carte">
+      <h2>{% tr "Les cours" "The courses" %}</h2>
+      <div class="row g-3">
+        <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.modalite %}</div>
+        <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.formule %}</div>
+      </div>
+    </section>
+
+    <section class="ins-carte">
+      <h2>{% tr "Contact" "Contact" %}</h2>
+      <div class="row g-3">
+        <div class="col-sm-6" data-enfant>{% include 'public/_champ_inscription.html' with champ=form.prenom_responsable oblige=1 %}</div>
+        <div class="col-sm-6" data-enfant>{% include 'public/_champ_inscription.html' with champ=form.nom_responsable oblige=1 %}</div>
+        <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.telephone %}</div>
+        <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.email %}
+          {% if email_actif %}<div class="form-text">{% tr "Facultatif : pour recevoir aussi le badge par e-mail." "Optional: to also receive the badge by email." %}</div>{% endif %}</div>
+      </div>
+    </section>
+
+    <button type="submit" class="btn btn-mk btn-lg w-100" id="envoyer"><i class="fas fa-id-badge" aria-hidden="true"></i>{% tr "M'inscrire et obtenir le badge" "Enrol and get the badge" %}</button>
+    <p class="text-muted small mt-3">{% tr "Ces informations et la photo servent uniquement à l'inscription et au badge. L'équipe de l'académie y a accès." "This information and the photo are used only for the enrolment and the badge. The academy team can access them." %}</p>
+  </form>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const form = $('inscription'), fichier = $('id_photo'), cadre = $('cadre'), message = $('photo-message');
+  const video = $('video'), camera = $('camera');
+  const textes = {
+    illisible: "{% tr "Cette image ne peut pas être lue. Choisissez une photo JPEG ou PNG." "This image cannot be read. Choose a JPEG or PNG photo." %}",
+    camera: "{% tr "Caméra indisponible ou refusée. Autorisez-la dans le navigateur, ou joignez une photo." "Camera unavailable or blocked. Allow it in your browser, or attach a photo." %}",
+    attente: "{% tr "Envoi en cours…" "Sending…" %}"
+  };
+  let flux = null, face = 'user', demande = 0;
+
+  // Réduit l'image avant l'envoi : les photos de téléphone pèsent plusieurs Mo.
+  function retenir(source, largeur, hauteur) {
+    const ratio = Math.min(1, 1400 / Math.max(largeur, hauteur));
+    const toile = document.createElement('canvas');
+    toile.width = Math.round(largeur * ratio); toile.height = Math.round(hauteur * ratio);
+    const contexte = toile.getContext('2d');
+    contexte.fillStyle = '#fff'; contexte.fillRect(0, 0, toile.width, toile.height);
+    contexte.drawImage(source, 0, 0, toile.width, toile.height);
+    const apercu = new Image();
+    apercu.alt = ''; apercu.src = toile.toDataURL('image/jpeg', .88);
+    cadre.replaceChildren(apercu);
+    toile.toBlob(blob => {
+      const transfert = new DataTransfer();
+      transfert.items.add(new File([blob], 'photo.jpg', {type: 'image/jpeg'}));
+      fichier.files = transfert.files;
+      message.textContent = '';
+    }, 'image/jpeg', .88);
+  }
+
+  fichier.addEventListener('change', () => {
+    const choisi = fichier.files[0];
+    if (!choisi) return;
+    arreter();
+    const lecteur = new FileReader();
+    lecteur.onload = () => {
+      const image = new Image();
+      image.onload = () => retenir(image, image.naturalWidth, image.naturalHeight);
+      image.onerror = () => { fichier.value = ''; message.textContent = textes.illisible; };
+      image.src = lecteur.result;
+    };
+    lecteur.readAsDataURL(choisi);
+  });
+  $('joindre').addEventListener('click', () => { fichier.removeAttribute('capture'); fichier.click(); });
+
+  function arreter() {
+    demande++;
+    if (flux) flux.getTracks().forEach(piste => piste.stop());
+    flux = null; video.srcObject = null; camera.hidden = true;
+  }
+  async function ouvrir() {
+    arreter();
+    const numero = demande;
+    message.textContent = '';
+    try {
+      const nouveau = await navigator.mediaDevices.getUserMedia({video: {facingMode: face, width: {ideal: 1280}}, audio: false});
+      if (numero !== demande) { nouveau.getTracks().forEach(piste => piste.stop()); return; }
+      flux = nouveau; video.srcObject = flux; camera.hidden = false;
+      camera.scrollIntoView({block: 'center'});
+    } catch (e) { if (numero === demande) message.textContent = textes.camera; }
+  }
+  $('prendre').addEventListener('click', () => {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) return ouvrir();
+    fichier.setAttribute('capture', 'user'); fichier.click();
+  });
+  $('retourner').addEventListener('click', () => { face = face === 'user' ? 'environment' : 'user'; ouvrir(); });
+  $('fermer').addEventListener('click', arreter);
+  $('capturer').addEventListener('click', () => {
+    if (!video.videoWidth) return;
+    retenir(video, video.videoWidth, video.videoHeight); arreter();
+  });
+  window.addEventListener('pagehide', arreter);
+
+  // Champs et formules selon le public choisi.
+  const publicChoisi = $('id_public'), formule = $('id_formule');
+  const groupes = [...formule.querySelectorAll('optgroup')];
+  function adapter() {
+    const valeur = publicChoisi.value;
+    document.querySelectorAll('[data-enfant]').forEach(bloc => {
+      bloc.hidden = valeur !== 'ENFANT';
+      bloc.querySelectorAll('input,select').forEach(champ => { champ.required = valeur === 'ENFANT'; });
+    });
+    const choix = formule.value;
+    groupes.forEach(groupe => groupe.remove());
+    groupes.filter(g => !valeur || g.querySelector('option').value.startsWith(valeur + '-')).forEach(g => formule.append(g));
+    formule.value = [...formule.options].some(o => o.value === choix) ? choix : '';
+  }
+  publicChoisi.addEventListener('change', adapter); adapter();
+
+  form.addEventListener('submit', () => {
+    arreter(); $('envoyer').disabled = true; $('envoyer').textContent = textes.attente;
+  });
+  // Retour arrière : repartir d'un formulaire neuf.
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+})();
+</script>
+{% endblock %}

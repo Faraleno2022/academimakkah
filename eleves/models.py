@@ -1051,3 +1051,4 @@ class HistoriqueEleve(SyncTrackedModel):
 
 
 from .models_collecte import LienCollecteEleves, EnvoiCollecteEleves, PropositionEleve  # noqa: F401,E402
+from .models_inscription import InscriptionEnLigne  # noqa: F401,E402

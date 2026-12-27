@@ -408,6 +408,18 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 5242880
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5242880
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 5000
 
+# =================== E-mail (envoi des badges d'inscription) ===================
+# Sans DJANGO_EMAIL_HOST, aucun e-mail n'est tenté : le badge se télécharge sur le site.
+EMAIL_HOST = os.environ.get('DJANGO_EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.environ.get('DJANGO_EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.environ.get('DJANGO_EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('DJANGO_EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_SSL = os.environ.get('DJANGO_EMAIL_USE_SSL', 'false').lower() in {'1', 'true', 'yes'}
+EMAIL_USE_TLS = not EMAIL_USE_SSL and os.environ.get('DJANGO_EMAIL_USE_TLS', 'true').lower() in {'1', 'true', 'yes'}
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DJANGO_DEFAULT_FROM_EMAIL', f"Académie Makkah <{EMAIL_HOST_USER or 'academiemakkah@gmail.com'}>")
+EMAIL_ACTIF = bool(os.environ.get('DJANGO_EMAIL_HOST'))
+
 # =================== Intégrations externes ===================
 TWILIO_ENABLED = os.getenv("TWILIO_ENABLED", "false").lower() in {"1", "true", "yes"}
 TWILIO_AUTH_TOKEN = os.environ.get('TWILIO_AUTH_TOKEN', '')

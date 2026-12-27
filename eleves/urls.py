@@ -19,6 +19,10 @@ from .views_nouvelle_annee import (
 )
 from .annulation_annee import annuler_annee
 
+from .views_inscription import (
+    affecter_inscription, badge_inscription, liste_inscriptions, photo_inscription, supprimer_inscription,
+)
+
 app_name = 'eleves'
 
 urlpatterns = [
@@ -96,6 +100,13 @@ urlpatterns = [
     path('ajax/rechercher-responsable-telephone/', views.ajax_rechercher_responsable_telephone, name='ajax_rechercher_responsable_telephone'),
     path('ajax/modifier-telephone-responsable/', views.ajax_modifier_telephone_responsable, name='ajax_modifier_telephone_responsable'),
     
+    # Inscriptions reçues du site public
+    path('inscriptions/', liste_inscriptions, name='liste_inscriptions'),
+    path('inscriptions/<int:pk>/photo/', photo_inscription, name='photo_inscription'),
+    path('inscriptions/<int:pk>/badge/', badge_inscription, name='badge_inscription'),
+    path('inscriptions/<int:pk>/classe/', affecter_inscription, name='affecter_inscription'),
+    path('inscriptions/<int:pk>/supprimer/', supprimer_inscription, name='supprimer_inscription'),
+
     # Import/Export d'élèves
     path('importer/', importer_eleves, name='importer_eleves'),
     path('template-eleves/', telecharger_template_eleves, name='telecharger_template_eleves'),
