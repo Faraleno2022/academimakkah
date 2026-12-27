@@ -87,7 +87,9 @@ def generer_badge(inscription):
         'EN_LIGNE': t('En ligne', 'Online'), 'PRESENTIEL': t('En présentiel', 'In person'),
     }[inscription.modalite]
     details = f"{public} · {modalite} · {inscription.heures} {t('heures', 'hours')}"
-    _centrer(c, details, HAUTEUR - 82 * mm, 'Helvetica', 8, 6, TEXTE)
+    _centrer(c, details, HAUTEUR - (80 if inscription.matieres else 82) * mm, 'Helvetica', 8, 6, TEXTE)
+    if inscription.matieres:
+        _centrer(c, inscription.cours_choisis_langue, HAUTEUR - 83.3 * mm, 'Helvetica', 7.5, 5, TEXTE)
     _centrer(c, f"N° {inscription.numero}" if not en else f"No. {inscription.numero}",
              HAUTEUR - 88 * mm, 'Helvetica-Bold', 10, 7, OR_FONCE)
     date = timezone.localtime(inscription.cree_le).strftime('%d/%m/%Y')

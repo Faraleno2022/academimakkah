@@ -47,6 +47,7 @@ class InscriptionTests(TestCase):
         return {
             'token': str(uuid.uuid4()), 'public': 'ENFANT', 'sexe': 'F', 'prenom': 'Aïssatou', 'nom': 'Barry',
             'date_naissance': '2016-05-02', 'photo': photo(), 'modalite': 'EN_LIGNE', 'formule': 'ENFANT-8',
+            'matieres': ['CORAN', 'ARABE'],
             'prenom_responsable': 'Mariama', 'nom_responsable': 'Diallo', 'telephone': '627 00 00 00',
             'email': 'parent@example.com', **autres,
         }
@@ -109,12 +110,29 @@ class InscriptionTests(TestCase):
         self.assertEqual(InscriptionEnLigne.objects.count(), 2)
 
     def test_regles_selon_le_public(self):
-        femme = self.inscrire(public='FEMME', formule='FEMME-16', prenom_responsable='', nom_responsable='')
+        femme = self.inscrire(public='FEMME', formule='FEMME-16', matieres=['CORAN', 'TARBIYA'],
+                              prenom_responsable='', nom_responsable='')
         self.assertEqual((femme.sexe, femme.heures), ('F', 16))
         reponse = self.client.post(self.url, self.donnees(sexe='', nom_responsable='', formule='FEMME-8'))
         self.assertEqual(set(reponse.context['form'].errors), {'sexe', 'nom_responsable', 'formule'})
-        reponse = self.client.post(self.url, self.donnees(public='FEMME', formule='FEMME-8', sexe='M'))
+        reponse = self.client.post(self.url, self.donnees(public='FEMME', formule='FEMME-8', sexe='M', matieres=['CORAN']))
         self.assertEqual(set(reponse.context['form'].errors), {'sexe'})
+
+    def test_choix_des_cours_et_des_heures(self):
+        objet = self.inscrire(formule='ENFANT-12')
+        self.assertEqual((objet.heures, objet.cours_choisis), (12, 'Coran, Langue arabe'))
+        self.assertContains(self.client.get(reverse('inscription_confirmee', args=[objet.token])), 'Coran, Langue arabe · 12 heures')
+        badge = self.client.get(reverse('inscription_badge', args=[objet.token]))
+        self.assertIn('Coran, Langue arabe', PdfReader(io.BytesIO(badge.content)).pages[0].extract_text())
+        self.assertIn('12 heures : Coran, Langue arabe', objet.eleve.historique.get().description)
+        liste = self.connecter(self.ecole).get(reverse('eleves:liste_inscriptions') + '?statut=toutes')
+        self.assertContains(liste, 'Coran, Langue arabe')
+        for matieres in ([], ['TARBIYA'], ['AUTRE']):
+            reponse = self.client.post(self.url, self.donnees(matieres=matieres))
+            self.assertEqual(set(reponse.context['form'].errors), {'matieres'})
+        # Inscriptions antérieures, sans cours enregistrés
+        InscriptionEnLigne.objects.update(matieres='')
+        self.assertEqual(self.client.get(reverse('inscription_badge', args=[objet.token])).status_code, 200)
 
     def test_champ_sexe_pour_tous(self):
         self.assertContains(self.client.get(self.url), 'Sexe *')
@@ -168,7 +186,7 @@ class InscriptionTests(TestCase):
 
     def test_inscription_apparait_dans_la_liste_des_eleves(self):
         self.inscrire()
-        self.inscrire(public='FEMME', formule='FEMME-8', prenom='Kadiatou', nom='Sow')
+        self.inscrire(public='FEMME', formule='FEMME-8', matieres=['FIQH'], prenom='Kadiatou', nom='Sow')
         enfant, femme = Eleve.objects.get(prenom='AÏSSATOU'), Eleve.objects.get(prenom='KADIATOU')
         self.assertEqual((enfant.classe.nom, femme.classe.nom), ('INSCRIPTIONS ENFANTS', 'INSCRIPTIONS FEMMES'))
         self.assertEqual((enfant.matricule, femme.matricule), ('ENF-001', 'FEM-001'))
