@@ -257,7 +257,6 @@
   }
   .mk-tarif-liste li:last-child { border-bottom: none; }
   .mk-tarif-liste .prix { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.5rem; color: var(--mk-vert); white-space: nowrap; }
-  .mk-tarif-liste .total { border-top: 2px solid var(--mk-or); font-weight: 700; }
   .mk-tarif-modalite { font-weight: 600; color: var(--mk-texte); margin-bottom: 1rem; }
   .mk-tarif-modalite i { color: var(--mk-or-fonce); margin-right: .5rem; }
   .mk-tarif-programme { margin-bottom: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--mk-bord); }
@@ -482,12 +481,7 @@
             </ul>
           </div>
           <ul class="mk-tarif-liste">
-            <li><span>{% tr "4 heures" "4 hours" %}</span></li>
-            <li><span>{% tr "8 heures" "8 hours" %}</span></li>
-            <li><span>{% tr "12 heures" "12 hours" %}</span></li>
-            <li><span>{% tr "16 heures" "16 hours" %}</span></li>
-            <li><span>{% tr "20 heures" "20 hours" %}</span></li>
-            <li class="total"><span>{% tr "Le tout" "All included" %}</span><span class="prix">{% tr "200 000 GNF" "200,000 GNF" %}</span></li>
+            <li><span class="prix">{% tr "200 000 GNF" "200,000 GNF" %}</span></li>
           </ul>
         </div>
       </div>
