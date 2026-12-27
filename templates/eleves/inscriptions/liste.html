@@ -3,7 +3,7 @@
 {% block page_actions %}<a href="{% url 'eleves:liste_eleves' %}" class="btn btn-outline-secondary">Retour aux élèves</a>{% endblock %}
 {% block content %}
 <h1 class="h3 mb-1">Inscriptions en ligne</h1>
-<p class="text-muted">Inscriptions reçues du site, badge compris. Choisissez une classe pour créer le dossier élève.</p>
+<p class="text-muted">Chaque inscription reçue du site entre aussitôt dans la liste des élèves. Seules restent « Sans dossier » celles à vérifier, par exemple un élève déjà inscrit : choisissez alors une classe.</p>
 <div class="btn-group mb-3">
   <a class="btn btn-sm {% if statut_selectionne == 'nouvelles' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?statut=nouvelles">Sans dossier</a>
   <a class="btn btn-sm {% if statut_selectionne == 'toutes' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?statut=toutes">Toutes</a>

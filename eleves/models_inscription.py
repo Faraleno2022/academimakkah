@@ -1,7 +1,8 @@
 """Inscription en ligne des apprenants, depuis le site public.
 
 Une inscription est acceptée dès sa réception et donne droit à un badge PDF.
-Elle ne devient un dossier élève que lorsque l'académie choisit une classe.
+Le dossier élève est créé aussitôt dans la classe d'accueil du public concerné ;
+l'académie transfère ensuite l'apprenant(e) dans sa classe définitive.
 """
 import uuid
 

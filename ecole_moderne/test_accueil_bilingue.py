@@ -17,6 +17,13 @@ class AccueilBilingueTests(TestCase):
         self.assertContains(response, 'hreflang="en" href="http://testserver/en/"')
         self.assertNotContains(response, 'Our packages')
 
+    def test_tarifs(self):
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, '100 000 GNF', count=1)
+        self.assertContains(response, '200 000 GNF', count=2)
+        self.assertContains(response, '&nbsp;€', count=5)  # enfants, en ligne
+        self.assertContains(response, '20 heures', count=2)
+
     def test_accueil_anglais_entierement_traduit(self):
         response = self.client.get(reverse('home_en'))
 
