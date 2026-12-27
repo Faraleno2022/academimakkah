@@ -107,7 +107,8 @@ def inscription(request, langue='fr'):
             else:
                 status = 400
         return render(request, 'public/inscription.html', {
-            'langue': langue, 'form': form, 'erreur': erreur, 'email_actif': settings.EMAIL_ACTIF, **liens_langue(),
+            'langue': langue, 'form': form, 'erreur': erreur, 'email_actif': settings.EMAIL_ACTIF,
+            'programmes': InscriptionEnLigne.PROGRAMMES, **liens_langue(),
         }, status=status)
 
 
@@ -273,7 +274,11 @@ def creer_eleve(pk, user, classe, verrouiller, confirmer_homonyme):
     eleve.save()
     HistoriqueEleve.objects.create(
         eleve=eleve, action='CREATION', utilisateur=user,
-        description=f"Dossier créé depuis l'inscription en ligne {objet.numero}.",
+        description=(
+            f"Dossier créé depuis l'inscription en ligne {objet.numero}. "
+            f"{objet.get_modalite_display()}, {objet.heures} heures"
+            + (f" : {objet.cours_choisis}." if objet.matieres else '.')
+        ),
     )
     objet.eleve, objet.traite_par = eleve, user
     objet.ecole = objet.ecole or classe.ecole

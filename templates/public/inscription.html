@@ -58,6 +58,11 @@
       <div class="row g-3">
         <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.modalite %}</div>
         <div class="col-sm-6">{% include 'public/_champ_inscription.html' with champ=form.formule %}</div>
+        <div class="col-12">
+          <fieldset class="ins-choix" id="matieres"><legend class="form-label fs-6 w-100">{{ form.matieres.label }} *</legend>
+            {% for option in form.matieres %}<label for="{{ option.id_for_label }}">{{ option.tag }}{{ option.choice_label }}</label>{% endfor %}
+          </fieldset>{{ form.matieres.errors }}
+        </div>
       </div>
     </section>
 
@@ -78,6 +83,7 @@
 </div>
 {% endblock %}
 {% block extra_js %}
+{{ programmes|json_script:"programmes" }}
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -86,6 +92,7 @@
   const textes = {
     illisible: "{% tr "Cette image ne peut pas être lue. Choisissez une photo JPEG ou PNG." "This image cannot be read. Choose a JPEG or PNG photo." %}",
     camera: "{% tr "Caméra indisponible ou refusée. Autorisez-la dans le navigateur, ou joignez une photo." "Camera unavailable or blocked. Allow it in your browser, or attach a photo." %}",
+    cours: "{% tr "Choisissez au moins un cours." "Choose at least one course." %}",
     attente: "{% tr "Envoi en cours…" "Sending…" %}"
   };
   let flux = null, face = 'user', demande = 0;
@@ -154,6 +161,12 @@
 
   // Champs et formules selon le public choisi.
   const publicChoisi = $('id_public'), formule = $('id_formule');
+  const programmes = JSON.parse($('programmes').textContent);
+  const cours = [...$('matieres').querySelectorAll('input')];
+  function verifierCours() {
+    cours[0].setCustomValidity(cours.some(c => c.checked) ? '' : textes.cours);
+  }
+  cours.forEach(c => c.addEventListener('change', verifierCours));
   const groupes = [...formule.querySelectorAll('optgroup')];
   function adapter() {
     const valeur = publicChoisi.value;
@@ -161,6 +174,12 @@
       bloc.hidden = valeur !== 'ENFANT';
       bloc.querySelectorAll('input,select').forEach(champ => { champ.required = valeur === 'ENFANT'; });
     });
+    cours.forEach(c => {
+      const propose = !valeur || programmes[valeur].includes(c.value);
+      c.closest('label').hidden = !propose;
+      if (!propose) c.checked = false;
+    });
+    verifierCours();
     const choix = formule.value;
     groupes.forEach(groupe => groupe.remove());
     groupes.filter(g => !valeur || g.querySelector('option').value.startsWith(valeur + '-')).forEach(g => formule.append(g));

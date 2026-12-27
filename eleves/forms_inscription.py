@@ -54,6 +54,7 @@ class InscriptionForm(forms.ModelForm):
     site_web = forms.CharField(required=False, widget=forms.TextInput(
         attrs={'tabindex': '-1', 'autocomplete': 'off'}))
     formule = forms.ChoiceField()
+    matieres = forms.MultipleChoiceField(widget=forms.CheckboxSelectMultiple)
 
     class Meta:
         model = InscriptionEnLigne
@@ -81,8 +82,9 @@ class InscriptionForm(forms.ModelForm):
             'sexe': t('Sexe', 'Sex'),
             'date_naissance': t('Date de naissance', 'Date of birth'),
             'photo': t('Photo', 'Photo'),
-            'modalite': t('Cours suivis', 'Course format'),
-            'formule': t('Formule', 'Package'),
+            'modalite': t('Mode de cours', 'Course format'),
+            'matieres': t('Cours choisis (un ou plusieurs)', 'Chosen courses (one or more)'),
+            'formule': t("Nombre d'heures", 'Number of hours'),
             'prenom_responsable': t('Prénom du parent', "Parent's first name"),
             'nom_responsable': t('Nom du parent', "Parent's last name"),
             'telephone': t('Téléphone / WhatsApp', 'Phone / WhatsApp'),
@@ -100,7 +102,12 @@ class InscriptionForm(forms.ModelForm):
             (titre, [(f'{public}-{h}', t(f'{h} heures', f'{h} hours')) for h in InscriptionEnLigne.HEURES[public]])
             for public, titre in (('ENFANT', t('Enfants', 'Children')), ('FEMME', t('Femmes', 'Women')))
         ]
+        self.fields['matieres'].choices = [
+            (code, t(*libelles)) for code, libelles in InscriptionEnLigne.MATIERES.items()]
+        self.fields['matieres'].error_messages['required'] = t(
+            'Choisissez au moins un cours.', 'Choose at least one course.')
         styliser(self)
+        self.fields['matieres'].widget.attrs['class'] = 'form-check-input'
         for nom, champ in self.fields.items():
             if self.is_bound and nom in self.errors:
                 champ.widget.attrs['class'] = champ.widget.attrs.get('class', '') + ' is-invalid'
@@ -177,12 +184,18 @@ class InscriptionForm(forms.ModelForm):
         if public and donnees.get('formule') and not donnees['formule'].startswith(public + '-'):
             self.add_error('formule', self.texte(
                 "Cette formule n'est pas proposée pour ce public.", 'This package is not available for this audience.'))
+        matieres = donnees.get('matieres')
+        if public and matieres and not set(matieres) <= set(InscriptionEnLigne.PROGRAMMES[public]):
+            self.add_error('matieres', self.texte(
+                "Un des cours choisis n'est pas proposé pour ce public.",
+                'One of the chosen courses is not available for this audience.'))
         return donnees
 
     def save(self, ecole=None):
         inscription = super().save(commit=False)
         inscription.token = self.cleaned_data['token']
         inscription.heures = int(self.cleaned_data['formule'].split('-')[1])
+        inscription.matieres = ','.join(self.cleaned_data['matieres'])
         inscription.langue = self.langue
         inscription.ecole = ecole
         inscription.save()

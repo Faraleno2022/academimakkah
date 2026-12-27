@@ -27,6 +27,16 @@ class InscriptionEnLigne(models.Model):
 
     # Volumes proposés sur la page d'accueil, par public.
     HEURES = {'ENFANT': (4, 8, 12, 16, 20), 'FEMME': (8, 16)}
+    # Cours au choix (français, anglais) et programme de chaque public.
+    MATIERES = {
+        'CORAN': ('Coran', 'Quran'), 'SIRA': ('Sîra', 'Seerah'), 'HADITH': ('Hadith', 'Hadith'),
+        'ARABE': ('Langue arabe', 'Arabic language'), 'FIQH': ('Fiqh', 'Fiqh'),
+        'TARBIYA': ('Tarbiya (éducation)', 'Tarbiya (education)'),
+    }
+    PROGRAMMES = {
+        'ENFANT': ('CORAN', 'SIRA', 'HADITH', 'ARABE', 'FIQH'),
+        'FEMME': ('CORAN', 'TARBIYA', 'FIQH', 'SIRA'),
+    }
 
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     ecole = models.ForeignKey(
@@ -42,6 +52,8 @@ class InscriptionEnLigne(models.Model):
     photo = models.ImageField(upload_to=chemin_photo)
     modalite = models.CharField(max_length=10, choices=Modalite.choices)
     heures = models.PositiveSmallIntegerField()
+    # Codes de MATIERES séparés par des virgules ; vide pour les premières inscriptions.
+    matieres = models.CharField(max_length=60, blank=True)
     prenom_responsable = models.CharField(max_length=100, blank=True)
     nom_responsable = models.CharField(max_length=100, blank=True)
     telephone = models.CharField(max_length=20)
@@ -64,6 +76,18 @@ class InscriptionEnLigne(models.Model):
     @property
     def nom_complet(self):
         return f'{self.prenom} {self.nom}'
+
+    def _libelles_matieres(self, anglais):
+        return ', '.join(self.MATIERES[c][anglais] for c in self.matieres.split(',') if c in self.MATIERES)
+
+    @property
+    def cours_choisis(self):
+        return self._libelles_matieres(False)
+
+    @property
+    def cours_choisis_langue(self):
+        """Dans la langue choisie par l'apprenant(e), pour le badge et la confirmation."""
+        return self._libelles_matieres(self.langue == 'en')
 
     @property
     def numero(self):
