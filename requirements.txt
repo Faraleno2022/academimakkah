@@ -23,7 +23,7 @@ python-dateutil==2.9.0.post0
 reportlab==4.4.3
 requests==2.33.0
 six==1.17.0
-sqlparse==0.6.0
+sqlparse==0.6.1
 twilio==9.8.1
 urllib3==2.8.0
 weasyprint==70.0
@@ -31,7 +31,7 @@ yarl==1.25.1
 django-axes==8.2.0
 gunicorn==23.0.0
 whitenoise==6.8.2
-pypdf==6.21.4
+pypdf==7.2.0
 python-dotenv==1.2.2
 anthropic>=1.8.0
 # Versions corrigées (pip-audit) ; httpx2 fixe aussi httpcore2 à la même version
