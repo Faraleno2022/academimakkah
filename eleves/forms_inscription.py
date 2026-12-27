@@ -113,11 +113,10 @@ class InscriptionForm(forms.ModelForm):
             for modalite in InscriptionEnLigne.Modalite.values:
                 for nombre in range(1, len(programme) + 1):
                     heures, montant, devise = InscriptionEnLigne.calculer_formule(public, modalite, nombre)
-                    resultat[f'{public}-{modalite}-{nombre}'] = ' · '.join(filter(None, [
-                        self.texte(f'{nombre} cours', f"{nombre} course{'s' if nombre > 1 else ''}"),
-                        heures and self.texte(f'{heures} heures', f'{heures} hours'),
+                    resultat[f'{public}-{modalite}-{nombre}'] = [
+                        self.texte(f'{heures} heures', f'{heures} hours') if heures else self.texte('Forfait', 'Flat rate'),
                         InscriptionEnLigne.ecrire_tarif(montant, devise, self.langue == 'en'),
-                    ]))
+                    ]
         return resultat
 
     def texte(self, fr, en):

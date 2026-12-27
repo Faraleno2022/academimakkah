@@ -148,7 +148,14 @@ class InscriptionTests(TestCase):
         self.assertNotContains(page, 'None')
         badge = self.client.get(reverse('inscription_badge', args=[objet.token]))
         self.assertNotIn('None', PdfReader(io.BytesIO(badge.content)).pages[0].extract_text())
-        self.assertContains(self.client.get(reverse('inscription_en')), '5 courses \\u00b7 20 hours')
+        reponse = self.client.get(self.url)
+        self.assertContains(reponse, 'id="heures"')
+        self.assertContains(reponse, 'id="montant"')
+        formules = reponse.context['formules']
+        self.assertEqual(formules['ENFANT-EN_LIGNE-2'], ['8 heures', '20 €'])
+        self.assertEqual(formules['ENFANT-PRESENTIEL-5'], ['Forfait', '200 000 GNF'])
+        self.assertEqual(formules['FEMME-EN_LIGNE-3'], ['16 heures', '200 000 GNF'])
+        self.assertEqual(self.client.get(reverse('inscription_en')).context['formules']['ENFANT-EN_LIGNE-5'], ['20 hours', '50 €'])
 
     def test_champ_sexe_pour_tous(self):
         self.assertContains(self.client.get(self.url), 'Sexe *')

@@ -62,7 +62,9 @@
             {% for option in form.matieres %}<label for="{{ option.id_for_label }}">{{ option.tag }}{{ option.choice_label }}</label>{% endfor %}
           </fieldset>{{ form.matieres.errors }}
         </div>
-        <div class="col-12 ins-js"><p class="ins-formule" id="formule" role="status"></p></div>
+        <div class="col-sm-6 ins-js"><div class="ins-formule"><span>{% tr "Nombre d'heures" "Number of hours" %}</span><output id="heures">–</output></div></div>
+        <div class="col-sm-6 ins-js"><div class="ins-formule"><span>{% tr "Montant" "Amount" %}</span><output id="montant">–</output></div></div>
+        <p class="form-text ins-js mt-2 mb-0" id="formule-aide">{% tr "Calculés automatiquement selon l'apprenant(e), le mode et les cours choisis." "Worked out automatically from the learner, format and courses chosen." %}</p>
       </div>
     </section>
 
@@ -93,7 +95,6 @@
   const textes = {
     illisible: "{% tr "Cette image ne peut pas être lue. Choisissez une photo JPEG ou PNG." "This image cannot be read. Choose a JPEG or PNG photo." %}",
     camera: "{% tr "Caméra indisponible ou refusée. Autorisez-la dans le navigateur, ou joignez une photo." "Camera unavailable or blocked. Allow it in your browser, or attach a photo." %}",
-    formule: "{% tr "Les heures et le prix se calculent selon les cours choisis." "Hours and price are worked out from the chosen courses." %}",
     cours: "{% tr "Choisissez au moins un cours." "Choose at least one course." %}",
     attente: "{% tr "Envoi en cours…" "Sending…" %}"
   };
@@ -169,10 +170,9 @@
   function verifierCours() {
     const nombre = cours.filter(c => c.checked).length;
     cours[0].setCustomValidity(nombre ? '' : textes.cours);
-    const trouvee = formules[`${publicChoisi.value}-${modalite.value}-${nombre}`];
-    const resultat = document.createElement(trouvee ? 'strong' : 'span');
-    resultat.textContent = trouvee || textes.formule;
-    $('formule').replaceChildren(resultat);
+    const [heures, montant] = formules[`${publicChoisi.value}-${modalite.value}-${nombre}`] || ['–', '–'];
+    $('heures').textContent = heures;
+    $('montant').textContent = montant;
   }
   cours.forEach(c => c.addEventListener('change', verifierCours));
   modalite.addEventListener('change', verifierCours);
