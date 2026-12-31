@@ -27,8 +27,11 @@ jobs:
         run: python scripts/run_project_tests.py --schema
       - name: Exécuter les tests isolés
         run: python scripts/run_project_tests.py
+      # CVE-2026-137940 (Pillow 13.0.0, division ImageMath) : aucun correctif publie au
+      # 31/12/2026 et l'application n'utilise pas ImageMath.
+      # Retirer l'exception des qu'une version corrigee de Pillow est disponible.
       - name: Auditer les dependances installees
         run: |
           python -m pip list --format=freeze --exclude pip --exclude setuptools --exclude wheel > "$RUNNER_TEMP/application-requirements.txt"
           python -m pip install --target "$RUNNER_TEMP/security-tools" pip-audit==2.10.1
-          PYTHONPATH="$RUNNER_TEMP/security-tools" python -m pip_audit -r "$RUNNER_TEMP/application-requirements.txt" --no-deps --disable-pip --progress-spinner off
+          PYTHONPATH="$RUNNER_TEMP/security-tools" python -m pip_audit -r "$RUNNER_TEMP/application-requirements.txt" --no-deps --disable-pip --progress-spinner off --ignore-vuln CVE-2026-137940
