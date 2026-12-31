@@ -336,6 +336,13 @@
         .site-footer {
             border-top: 1px solid #e9ecef;
         }
+
+        /* Bouton vers la page Facebook de l'académie */
+        .btn-facebook,
+        .btn-facebook:visited { background: #1669d9; border-color: #1669d9; color: #fff; font-weight: 600; }
+        .btn-facebook:hover,
+        .btn-facebook:focus,
+        .btn-facebook:active { background: #0f55b3; border-color: #0f55b3; color: #fff; }
     </style>
 
     {# Filigrane dynamique retiré: on n'applique pas de watermark sur les pages #}
@@ -840,18 +847,21 @@
     <footer class="site-footer bg-dark text-light mt-4">
         <div class="container py-3">
             <div class="row align-items-center">
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <small>
                         &copy; {% now "Y" %} {{ user_ecole.nom|default:"Académie Makkah" }}. {% tr 'Tous droits réservés.' 'All rights reserved.' %}
                     </small>
                 </div>
-                <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                <div class="col-md-8 text-md-end mt-2 mt-md-0">
                     <a href="{% tr url_accueil_fr url_accueil_en %}" class="text-light text-decoration-none me-3">
                         <i class="fas fa-home me-1"></i>{% tr 'Accueil' 'Home' %}
                     </a>
                     <a href="tel:+224627650170" class="text-light text-decoration-none me-3"><i class="fas fa-phone me-1"></i> +224 627 65 01 70</a>
                     <a href="mailto:academiemakkah@gmail.com" class="text-light text-decoration-none">
                         <i class="fas fa-envelope me-1"></i> academiemakkah@gmail.com
+                    </a>
+                    <a href="https://web.facebook.com/profile.php?id=61598395855057" class="btn btn-sm btn-facebook ms-md-3 mt-2 mt-lg-0" target="_blank" rel="noopener">
+                        <i class="fab fa-facebook-f me-1" aria-hidden="true"></i>Facebook
                     </a>
                 </div>
             </div>
