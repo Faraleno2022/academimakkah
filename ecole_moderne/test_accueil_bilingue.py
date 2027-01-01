@@ -17,6 +17,16 @@ class AccueilBilingueTests(TestCase):
         self.assertContains(response, 'hreflang="en" href="http://testserver/en/"')
         self.assertNotContains(response, 'Our packages')
 
+    def test_boutons_facebook(self):
+        lien = 'href="https://web.facebook.com/profile.php?id=61598395855057"'
+        for nom, libelle in (
+            ('home', 'Suivez-nous sur Facebook'),
+            ('home_en', 'Follow us on Facebook'),
+        ):
+            response = self.client.get(reverse(nom))
+            self.assertContains(response, libelle, count=1)
+            self.assertContains(response, lien, count=2)  # section contact et pied de page
+
     def test_tarifs(self):
         response = self.client.get(reverse('home'))
         self.assertContains(response, '100 000 GNF', count=1)
