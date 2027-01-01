@@ -13,6 +13,8 @@
     <meta name="theme-color" content="#0d6efd">
     <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
     {% block hreflang %}{% endblock %}
+    <link rel="icon" type="image/png" sizes="48x48" href="{% static_versioned 'images/makkah/favicon-48.png' %}">
+    <link rel="apple-touch-icon" href="{% static_versioned 'images/makkah/apple-touch-icon.png' %}">
 
     {# Open Graph (Facebook, WhatsApp, LinkedIn, etc.) #}
     <meta property="og:type" content="website">
@@ -35,6 +37,7 @@
       "@context": "https://schema.org",
       "@type": "EducationalOrganization",
       "name": "Académie Makkah",
+      "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'images/makkah/logo.png' %}",
       "description": "Centre d'apprentissage des cours islamiques (Coran, Hadith, Sîra, Fiqh, langue arabe) pour enfants et femmes, en ligne et en présentiel.",
       "email": "academiemakkah@gmail.com",
       "telephone": "+224627650170"
@@ -94,7 +97,7 @@
             font-weight: bold;
         }
         .navbar-brand img {
-            height: 36px;
+            height: 40px;
             width: auto;
             margin-right: 8px;
             object-fit: contain;
@@ -355,7 +358,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top app-navbar">
         <div class="container-fluid">
             <a class="navbar-brand d-flex align-items-center" href="{% tr url_accueil_fr url_accueil_en %}">
-                <i class="fas fa-mosque me-2" aria-hidden="true"></i>
+                <img src="{% static_versioned 'images/makkah/logo-120.png' %}" alt="" width="40" height="40">
                 <span>{{ user_ecole.nom|default:"Académie Makkah" }}</span>
             </a>
 

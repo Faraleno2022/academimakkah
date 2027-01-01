@@ -27,6 +27,16 @@ class AccueilBilingueTests(TestCase):
             self.assertContains(response, libelle, count=1)
             self.assertContains(response, lien, count=2)  # section contact et pied de page
 
+    def test_logo(self):
+        for nom, alt in (
+            ('home', "Logo de l'Académie Makkah"), ('home_en', 'Académie Makkah logo'),
+        ):
+            response = self.client.get(reverse(nom))
+            self.assertContains(response, alt, count=1)
+            self.assertContains(response, 'images/makkah/logo.png?v=', count=1)
+            self.assertContains(response, 'images/makkah/logo-120.png?v=', count=1)  # menu
+            self.assertContains(response, 'rel="icon"', count=1)
+
     def test_tarifs(self):
         response = self.client.get(reverse('home'))
         self.assertContains(response, '100 000 GNF', count=1)
