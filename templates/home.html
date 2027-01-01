@@ -88,6 +88,8 @@
     line-height: 1.2;
   }
 
+  .mk-hero-logo { width: clamp(150px, 14vw, 200px); height: auto; }
+
   .mk-hero-texte h1 {
     font-family: Georgia, 'Times New Roman', serif;
     font-weight: 700;
@@ -352,6 +354,12 @@
 <section class="mk-hero">
   <div class="mk-hero-grid">
     <div class="mk-hero-texte">
+      <picture>{# PNG pour les anciens iPad, qui ne lisent pas le WebP #}
+        <source srcset="{% static_versioned 'images/makkah/logo.webp' %}" type="image/webp">
+        <img class="mk-hero-logo" src="{% static_versioned 'images/makkah/logo.png' %}"
+             alt="{% tr "Logo de l'Académie Makkah, centre de formation islamique" "Académie Makkah logo, Islamic training centre" %}"
+             decoding="async" width="640" height="640">
+      </picture>
       <p class="mk-arabe mb-0" lang="ar">أكاديمية مكة</p>
       <h1>Académie Makkah</h1>
       <p class="lead mb-0">{% tr "Centre d'apprentissage des cours islamiques pour enfants et femmes." "Islamic studies learning centre for children and women." %}</p>
