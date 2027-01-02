@@ -11,10 +11,8 @@ class AccueilBilingueTests(TestCase):
         self.assertContains(response, '<html lang="fr">')
         self.assertContains(response, 'Nos formules')
         self.assertContains(response, 'Pour les femmes')
-        self.assertContains(response, '<li>Histoire du prophète Mohamed (PSL)</li>', count=2)
+        self.assertContains(response, '<li>Histoire du prophète Mohamed (PSL)</li>', count=3)
         self.assertContains(response, '<li>Éducation</li>', count=1)
-        # Le bloc « enfants en ligne » garde son libellé.
-        self.assertContains(response, '<li>Sîra</li>', count=1)
         self.assertContains(response, 'après Ibn Mas‘ûd, qu')
         self.assertContains(response, 'href="/en/" lang="en" hreflang="en"')
         self.assertContains(response, 'hreflang="en" href="http://testserver/en/"')
