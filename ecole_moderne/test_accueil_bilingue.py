@@ -11,7 +11,10 @@ class AccueilBilingueTests(TestCase):
         self.assertContains(response, '<html lang="fr">')
         self.assertContains(response, 'Nos formules')
         self.assertContains(response, 'Pour les femmes')
-        self.assertContains(response, 'Tarbiya (éducation)')
+        self.assertContains(response, '<li>Histoire du prophète Mohamed (PSL)</li>', count=2)
+        self.assertContains(response, '<li>Éducation</li>', count=1)
+        # Le bloc « enfants en ligne » garde son libellé.
+        self.assertContains(response, '<li>Sîra</li>', count=1)
         self.assertContains(response, 'après Ibn Mas‘ûd, qu')
         self.assertContains(response, 'href="/en/" lang="en" hreflang="en"')
         self.assertContains(response, 'hreflang="en" href="http://testserver/en/"')
@@ -50,7 +53,7 @@ class AccueilBilingueTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '<html lang="en">')
         for texte in (
-            'Our packages', 'For children', 'For women', '4 hours', 'Tarbiya (education)',
+            'Our packages', 'For children', 'For women', '4 hours', '<li>Education</li>',
             'Six subjects', 'Our team', 'Why choose Académie Makkah?',
             'Reported by Ibn Mas‘ûd', 'Join Académie Makkah', 'Our courses', 'Sign in',
             'All rights reserved.', 'content="en_GB"',
